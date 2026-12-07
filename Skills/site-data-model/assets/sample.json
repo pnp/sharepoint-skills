@@ -8,8 +8,8 @@
         "longDescription": [
             "Creates a self-contained HTML snapshot of a SharePoint site's data model, including lists, libraries, custom columns, and lookup relationships. The generated ERD can be used for documentation, analysis, and planning purposes."
         ],
-        "createdDateTime": "2026-11-30",
-        "updatedDateTime": "2026-11-30",
+        "creationDateTime": "2026-11-30",
+        "updateDateTime": "2026-11-30",
         "products": [
             "SharePoint",
             "Microsoft 365 Copilot"
@@ -35,8 +35,20 @@
         "authors": [
             {
                 "gitHubAccount": "d-gandhi",
-                "PictureUrl": "https://github.com/d-gandhi.png",
+                "pictureUrl": "https://github.com/d-gandhi.png",
                 "name": "Dikesh Gandhi"
+            }
+        ],
+        "references": [
+            {
+                "name": "agentskills.io specification",
+                "description": "The specification that SharePoint AI skills follow for installation and discovery.",
+                "url": "https://agentskills.io/specification"
+            },
+            {
+                "name": "SharePoint List Field Schema",
+                "description": "Microsoft documentation describing SharePoint field types, custom columns, and lookup relationships.",
+                "url": "https://learn.microsoft.com/en-us/sharepoint/dev/schema/field-element-list"
             }
         ]
     }

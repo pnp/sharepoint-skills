@@ -2,6 +2,8 @@
 
 This Copilot skill generates a self-contained HTML entity-relationship diagram (ERD) for SharePoint lists and document libraries on the current site.
 
+![preview](./assets/preview.png)
+
 ## What you get
 
 - User-created lists and libraries with custom columns and required-field markers.
@@ -21,7 +23,7 @@ By default, the generated `Site-Data-Model.html` is saved to the site's **Report
 
 | Solution | Author(s) |
 | --- | --- |
-| site-data-model | Dikesh Gandhi &#124; [GitHub](https://github.com/d-gandhi) &#124; [LinkedIn](www.linkedin.com/in/dikesh-gandhi-6489322a) |
+| site-data-model | Dikesh Gandhi &#124; [GitHub](https://github.com/d-gandhi) &#124; [LinkedIn](https://www.linkedin.com/in/dikesh-gandhi-6489322a) |
 
 ## Version history
 
@@ -33,4 +35,4 @@ By default, the generated `Site-Data-Model.html` is saved to the site's **Report
 
 **THIS CODE IS PROVIDED _AS IS_ WITHOUT WARRANTY OF ANY KIND, EITHER EXPRESS OR IMPLIED, INCLUDING ANY IMPLIED WARRANTIES OF FITNESS FOR A PARTICULAR PURPOSE, MERCHANTABILITY, OR NON-INFRINGEMENT.**
 
-<img src="https://m365-visitor-stats.azurewebsites.net/sharepoint-skills/skills/summarize-page" />
+<img src="https://m365-visitor-stats.azurewebsites.net/sharepoint-skills/skills/site-data-model" />
