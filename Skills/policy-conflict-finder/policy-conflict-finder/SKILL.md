@@ -110,6 +110,33 @@ Save the HTML file to a **Policy Conflict Reports** folder in the same library, 
 - If the folder does not exist, create only that folder, and only when needed to save the report.
 - Use a clear filename: `Policy-Conflict-Report-YYYY-MM-DD-HHMM.html`
 
+Also save a JSON companion with the same name and a `.json` extension, so other tools (such as the Policy Conflict Board Copilot component) can act on the findings. Use exactly this shape, with one entry in `conflicts` for each Conflict and Possible conflict:
+
+```json
+{
+  "library": "<library or folder path>",
+  "generated": "<ISO 8601 date and time>",
+  "documentsRead": 0,
+  "documentsSkipped": 0,
+  "rulesExtracted": 0,
+  "consistentTopics": 0,
+  "reportUrl": "<link to the HTML report>",
+  "conflicts": [
+    {
+      "id": "<topic in lowercase with hyphens>",
+      "topic": "<topic>",
+      "severity": "High | Medium | Low",
+      "finding": "Conflict | Possible conflict",
+      "a": { "document": "<name>", "url": "<link>", "location": "<location>", "quote": "<exact quote>" },
+      "b": { "document": "<name>", "url": "<link>", "location": "<location>", "quote": "<exact quote>" },
+      "newer": "A | B | Unknown",
+      "newerBasis": "<effective date, version, or last modified, with the value>",
+      "effect": "<one-sentence practical effect>"
+    }
+  ]
+}
+```
+
 ### Step 7 — Respond to the user
 
 After saving, reply with a compact Markdown summary and the report link:
@@ -153,7 +180,7 @@ I saved the report to Policy Conflict Reports/Policy-Conflict-Report-2026-12-01-
 
 ## Constraints
 
-- Strictly read-only. Never modify, move, delete, or share any document, and never change metadata. The only write operations are saving the report and, if needed, creating the Policy Conflict Reports folder.
+- Strictly read-only. Never modify, move, delete, or share any document, and never change metadata. The only write operations are saving the HTML and JSON report files and, if needed, creating the Policy Conflict Reports folder.
 - Never invent a rule or a conflict. Every statement in the report must be an exact quote from a document that was read.
 - Never decide which document is correct. Report the conflict, both sources, and which is newer; the owner decides.
 - Do not report differences between rules whose scopes do not overlap as conflicts.
