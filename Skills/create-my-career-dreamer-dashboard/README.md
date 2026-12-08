@@ -8,7 +8,7 @@ Career Dreamer is a two-skill solution. This skill creates the dashboard. The co
 
 ## What you get
 
-- A saved dashboard file, `Career Dashboard - <Employee Name>.html`, in the Career Dashboards document library. Running the skill again for the same employee updates the existing file instead of creating a copy.
+- A saved dashboard file, `Career Dashboard - <Employee Name>.html`, in the Career Dashboards document library. To create a fresh dashboard for the same employee, delete the old file from Career Dashboards first. Copilot can't always replace an existing file, and the save can fail with an edit conflict.
 - A live dashboard: each time the file opens, it reads the lists fresh through a LiveData manifest. New projects, new roles and newly confirmed skills show up the next time it opens.
 - The employee fixed in the file by a small preset block, so there is no "who are you" picker.
 - A Projects / Careers toggle. Projects and career roles sit on rings around the employee: the inner ring is a strong match (85% and up), the next ring is 60% and up, and the outer ring is below 60%.

@@ -68,7 +68,7 @@ The LiveData manifest in `reference.html` ships with setup placeholders instead 
 ## 5. Save the file
 
 1. Save the file to the **Career Dashboards** library with the name `Career Dashboard - <Employee Name>.html`.
-2. If a file with that name already exists in the library, replace or update it. Never create a second copy with a suffix such as `(1)`.
+2. If a file with that name already exists in the library, try to replace it. Never create a second copy with a suffix such as `(1)`. If the save fails with an edit conflict, tell the user to delete the old file from Career Dashboards and run the skill again.
 3. If the save fails, retry once with the same full HTML. After 2 failed tries, report the error and stop. Do not say it was saved.
 
 ## 6. Reply
