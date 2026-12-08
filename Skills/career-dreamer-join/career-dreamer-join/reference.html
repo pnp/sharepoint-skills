@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Join Career Dreamer</title>
+  <style>
+    :root {
+      --sand: #F2EFE9; --card: #FAF8F5; --border: #E2DDD5; --ink: #1E293B; --teal: #0F766E; --sage: #E6F4F1;
+      --ink-soft: rgba(30, 41, 59, 0.76);
+      --shadow: 0 1px 2px rgba(30, 41, 59, 0.04), 0 10px 28px rgba(30, 41, 59, 0.07);
+      --font: "Nunito", "Geist", "Inter", "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { -webkit-font-smoothing: antialiased; }
+    body { font-family: var(--font); color: var(--ink); background: var(--sand); line-height: 1.4; min-height: 100vh; }
+    button, input { font-family: inherit; color: inherit; }
+    button { cursor: pointer; }
+    button:focus-visible, input:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+    .wrap { min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 16px 16px 32px; }
+    @media (min-width: 900px) { .wrap { padding: 48px 24px 64px; } }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 20px; box-shadow: var(--shadow); padding: 22px 20px 24px; width: 100%; max-width: 520px; display: flex; flex-direction: column; }
+    .eyebrow { font-size: 14px; font-weight: 750; color: var(--teal); margin-bottom: 6px; }
+    .form-title { font-size: 24px; font-weight: 750; letter-spacing: -0.02em; line-height: 1.2; margin-bottom: 8px; }
+    .hint { font-size: 16px; font-weight: 600; color: var(--ink-soft); line-height: 1.4; margin-bottom: 18px; }
+    .field-label { display: block; font-size: 14px; font-weight: 750; color: var(--ink-soft); margin-bottom: 6px; }
+    .field-label .opt { font-weight: 600; }
+    .name-field { width: 100%; min-height: 48px; border: 1.5px solid var(--border); border-radius: 12px; padding: 0 14px; font-size: 16px; font-weight: 700; background: var(--sand); color: var(--ink); margin-bottom: 18px; }
+    .name-field[readonly] { cursor: default; }
+    .choices { display: flex; flex-direction: column; gap: 10px; margin-bottom: 6px; }
+    .choice { position: relative; display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 10px 14px; text-align: left; background: var(--card); border: 1.5px solid var(--border); border-radius: 14px; font-size: 16px; font-weight: 750; cursor: pointer; }
+    .choice:hover, .choice.is-selected { background: var(--sage); border-color: var(--teal); }
+    .choice input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+    .choice-mark { width: 22px; height: 22px; border-radius: 50%; border: 2px solid rgba(30,41,59,.38); background: var(--card); display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .choice.is-selected .choice-mark { background: var(--teal); border-color: var(--teal); }
+    .choice-mark svg { display: none; }
+    .choice.is-selected .choice-mark svg { display: block; }
+    .clear { align-self: flex-start; border: 0; background: transparent; color: var(--teal); font-size: 14px; font-weight: 750; text-decoration: underline; padding: 6px 2px; margin-top: 4px; }
+    .card-actions { padding-top: 18px; }
+    .btn-primary { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 56px; padding: 0 18px; border: 0; border-radius: 14px; background: var(--teal); color: var(--card); font-size: 18px; font-weight: 750; }
+    .btn-primary[disabled] { opacity: .45; cursor: default; }
+    .joined { display: flex; align-items: flex-start; gap: 12px; padding: 14px 16px; border-radius: 14px; background: var(--sage); border: 1.5px solid var(--teal); margin-bottom: 6px; }
+    .joined svg { flex-shrink: 0; margin-top: 2px; }
+    .joined p { font-size: 16px; font-weight: 700; }
+    .finish-lead { font-size: 17px; font-weight: 600; color: var(--ink-soft); margin-bottom: 6px; }
+    #cd-join-submit { display: none; }
+    .foot { max-width: 520px; width: 100%; margin-top: 14px; font-size: 13px; font-weight: 600; color: var(--ink-soft); }
+  </style>
+</head>
+<body>
+  <div class="wrap" id="cd-root"></div>
+
+  <script>
+  var JOIN_DATA = {
+  "source": "sample",
+  "me": {
+    "name": "Sample User",
+    "upn": "sample.user@example.invalid"
+  },
+  "existing": null,
+  "goals": ["Grow in my role", "Move to a new role", "Explore"]
+};
+  </script>
+  <script>
+  (function (W, D) {
+    "use strict";
+    var root = D.getElementById("cd-root");
+    var state = { goal: "", sent: false, busy: false };
+
+    function data() { return W.JOIN_DATA || {}; }
+    function me() { var m = data().me || {}; return { name: String(m.name || ""), upn: String(m.upn || "") }; }
+    function existing() { var e = data().existing; return e && typeof e === "object" ? e : null; }
+    function goals() {
+      var g = data().goals;
+      return Array.isArray(g) && g.length ? g.map(String) : ["Grow in my role", "Move to a new role", "Explore"];
+    }
+    function pad(n) { return (n < 10 ? "0" : "") + n; }
+    function todayIso() { var d = new Date(); return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+    function clean(s, max) { s = String(s == null ? "" : s).replace(/[<>]/g, "").trim(); return max && s.length > max ? s.slice(0, max) : s; }
+
+    function h(tag, attrs, kids) {
+      var el = D.createElement(tag), k;
+      attrs = attrs || {};
+      for (k in attrs) {
+        if (k === "c") el.className = attrs[k];
+        else if (k === "t") el.textContent = attrs[k];
+        else el.setAttribute(k, attrs[k]);
+      }
+      (kids || []).forEach(function (c) { if (c) el.appendChild(typeof c === "string" ? D.createTextNode(c) : c); });
+      return el;
+    }
+    function iconCheck() {
+      var ns = "http://www.w3.org/2000/svg";
+      var svg = D.createElementNS(ns, "svg");
+      svg.setAttribute("width", "14"); svg.setAttribute("height", "14"); svg.setAttribute("viewBox", "0 0 24 24"); svg.setAttribute("aria-hidden", "true");
+      var p = D.createElementNS(ns, "path");
+      p.setAttribute("d", "M5 12.5l4.5 4.5L19 7.5"); p.setAttribute("fill", "none"); p.setAttribute("stroke", "#FAF8F5");
+      p.setAttribute("stroke-width", "3"); p.setAttribute("stroke-linecap", "round"); p.setAttribute("stroke-linejoin", "round");
+      svg.appendChild(p); return svg;
+    }
+
+    function payload() {
+      var m = me();
+      return { items: [{ Title: clean(m.name, 120), Dreamer: clean(m.name, 120), Email: clean(m.upn, 200), JoinedOn: todayIso(), Goal: state.goal, Status: "Active" }] };
+    }
+
+    function submitJoin() {
+      if (existing() || state.sent || state.busy || !clean(me().name)) return;
+      var form = D.getElementById("cd-join-submit");
+      if (!form || !form.requestSubmit) { state.sent = true; draw(); return; }
+      form.textContent = "";
+      var inp = D.createElement("input"); inp.type = "hidden"; inp.name = "__payload"; inp.value = JSON.stringify(payload()); form.appendChild(inp);
+      state.busy = true;
+      try { form.requestSubmit(); state.sent = true; } catch (e) {}
+      state.busy = false; draw();
+    }
+
+    function head(lead) {
+      return [
+        h("div", { c: "eyebrow", t: "Career Dreamer" }),
+        h("h1", { c: "form-title", t: "Join Career Dreamer" }),
+        h("p", { c: "hint", t: lead })
+      ];
+    }
+
+    function drawJoined(ex) {
+      var when = clean(ex.joinedOn, 20);
+      var msg = "You are already part of Career Dreamer" + (when ? " (joined " + when + ")" : "") + ". Nothing more to do here.";
+      var box = h("div", { c: "joined" }, [iconCheck(), h("p", { t: msg })]);
+      var card = h("div", { c: "card" }, head("Your name is taken from your sign-in.").concat([box]));
+      root.appendChild(card);
+    }
+
+    function drawForm() {
+      var m = me();
+      var form = h("div", { c: "card", id: "cd-join-card" });
+      var kids = head("Join to get your own Career Dreamer dashboard: projects and roles matched to your skills in People Skills.");
+      kids.push(h("label", { c: "field-label", "for": "cd-name", t: "Your name" }));
+      var name = h("input", { c: "name-field", id: "cd-name", type: "text", readonly: "readonly", "aria-readonly": "true" });
+      name.value = m.name;
+      kids.push(name);
+      kids.push(h("div", { c: "field-label", id: "cd-goal-label" }, ["Goal ", h("span", { c: "opt", t: "(optional)" })]));
+      var box = h("div", { c: "choices", role: "radiogroup", "aria-labelledby": "cd-goal-label" });
+      goals().forEach(function (g, i) {
+        var input = h("input", { type: "radio", name: "goal", value: g });
+        input.checked = state.goal === g;
+        input.addEventListener("change", function () { state.goal = g; draw(); });
+        var lab = h("label", { c: "choice" + (state.goal === g ? " is-selected" : "") }, [input, h("span", { c: "choice-mark" }, [iconCheck()]), h("span", { t: g })]);
+        box.appendChild(lab);
+      });
+      kids.push(box);
+      if (state.goal) {
+        var clear = h("button", { c: "clear", type: "button", t: "Clear goal" });
+        clear.addEventListener("click", function () { state.goal = ""; draw(); });
+        kids.push(clear);
+      }
+      var btn = h("button", { c: "btn-primary", type: "submit", t: "Join" });
+      if (!clean(m.name)) btn.setAttribute("disabled", "disabled");
+      kids.push(h("div", { c: "card-actions" }, [btn]));
+      kids.forEach(function (k) { form.appendChild(k); });
+      btn.addEventListener("click", submitJoin);
+      root.appendChild(form);
+    }
+
+    function drawSent() {
+      var kids = head("Thanks for joining.");
+      kids.push(h("p", { c: "finish-lead", t: "Confirm in the chat to add you to Career Dreamers. Nothing is saved until you confirm." }));
+      root.appendChild(h("div", { c: "card" }, kids));
+    }
+
+    function draw() {
+      root.textContent = "";
+      var ex = existing();
+      if (ex) drawJoined(ex);
+      else if (state.sent) drawSent();
+      else drawForm();
+      root.appendChild(h("p", { c: "foot", t: "Career Dreamer uses your People Skills profile. You can only join for yourself." }));
+    }
+
+    draw();
+    W.__cdJoin = { payload: payload };
+  })(window, document);
+  </script>
+  <form id="cd-join-submit" method="post" hidden data-ka-prompt="After the user confirms in chat, add one Career Dreamers list item from these answers. Set Title, Dreamer (person, the signed-in user), Email, JoinedOn, Goal and Status from the entry. Before writing, read the Career Dreamers list. If the signed-in user already has a row there, do not add another one. Do not repeat the answers back. Do not use a list URL."></form>
+</body>
+</html>

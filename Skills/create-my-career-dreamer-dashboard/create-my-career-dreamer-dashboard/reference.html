@@ -1,0 +1,1310 @@
+<!DOCTYPE html>
+<html lang="en" data-style="warm">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Career Dreamer</title>
+<!--
+  Career Dashboard for one employee: a saved HTML dashboard for SharePoint, written by the
+  create-my-career-dreamer-dashboard site skill into the Career Dashboards document library. It reads six lists
+  live through the LiveData manifest below (the same way People Skills Globe reads its list), so every time it
+  opens it shows the current projects, roles and skills. It has no fetch, no CDN, no remote fonts, no storage,
+  and no external libraries. All list values are rendered with textContent.
+
+  Before first use, the skill fills the setup placeholders in the LiveData manifest below: the site
+  address placeholder is the current site address, and each list ID placeholder is the ID of the list
+  with that name on the current site.
+
+  The employee is fixed by the PRESET_EMPLOYEE block below. The skill changes only that block and the
+  manifest placeholders.
+-->
+<script type="application/json" class="ka-livedata-manifest">
+[
+ { "kind": "list", "label": "People Skills", "spItemUrl": "list:{{WEB_URL}}/{{LIST_ID_PEOPLE_SKILLS}}", "webUrl": "{{WEB_URL}}", "listId": "{{LIST_ID_PEOPLE_SKILLS}}", "listServerRelativeUrl": "/Lists/People Skills",
+   "select": ["Title","UserPrincipalName","JobTitle","Department","City","Country","Skills","LastSynced"] },
+ { "kind": "list", "label": "Skills", "spItemUrl": "list:{{WEB_URL}}/{{LIST_ID_SKILLS}}", "webUrl": "{{WEB_URL}}", "listId": "{{LIST_ID_SKILLS}}", "listServerRelativeUrl": "/Lists/Skills",
+   "select": ["Title","Active","Aliases"] },
+ { "kind": "list", "label": "Projects", "spItemUrl": "list:{{WEB_URL}}/{{LIST_ID_PROJECTS}}", "webUrl": "{{WEB_URL}}", "listId": "{{LIST_ID_PROJECTS}}", "listServerRelativeUrl": "/Lists/Projects",
+   "select": ["Title","Active","Description"] },
+ { "kind": "list", "label": "ProjectSkills", "spItemUrl": "list:{{WEB_URL}}/{{LIST_ID_PROJECT_SKILLS}}", "webUrl": "{{WEB_URL}}", "listId": "{{LIST_ID_PROJECT_SKILLS}}", "listServerRelativeUrl": "/Lists/ProjectSkills",
+   "select": ["Project","Skill"] },
+ { "kind": "list", "label": "Job Roles", "spItemUrl": "list:{{WEB_URL}}/{{LIST_ID_JOB_ROLES}}", "webUrl": "{{WEB_URL}}", "listId": "{{LIST_ID_JOB_ROLES}}", "listServerRelativeUrl": "/Lists/Job Roles",
+   "select": ["Title","Description","Department","Active"] },
+ { "kind": "list", "label": "RoleSkills", "spItemUrl": "list:{{WEB_URL}}/{{LIST_ID_ROLE_SKILLS}}", "webUrl": "{{WEB_URL}}", "listId": "{{LIST_ID_ROLE_SKILLS}}", "listServerRelativeUrl": "/Lists/RoleSkills",
+   "select": ["Role","Skill"] }
+]
+</script>
+<!-- PRESET_EMPLOYEE: start. The skill replaces only the JSON between these two markers. -->
+<script type="application/json" id="preset-employee">
+{
+  "name": "Employee Name",
+  "email": "employee@example.com"
+}
+</script>
+<!-- PRESET_EMPLOYEE: end -->
+<style>
+:root, html[data-style="warm"]{
+  --bg:#F2EFE9; --panel:#FAF8F5f2; --panel-solid:#FAF8F5;
+  --text:#1E293B; --muted:#5B6573; --accent:#0F766E; --accent-2:#B45309;
+  --good:#0F766E; --gap:#B45309; --partial:#8A5A0B;
+  --stroke:#E2DDD5; --chip:#EFEBE3; --you:#B45309;
+  --ring:rgba(30,41,59,.20); --ring-strong:rgba(15,118,110,.50);
+  --shadow:0 1px 2px rgba(30,41,59,.04), 0 10px 28px rgba(30,41,59,.08);
+  --stage:radial-gradient(ellipse at 50% 48%, #FBF9F5 0%, #EFEBE3 72%);
+  --on-accent:#FAF8F5;
+}
+html[data-style="night"]{
+  --bg:#070b10; --panel:#121a24e6; --panel-solid:#121a24;
+  --text:#f5f7fa; --muted:#9aa3b2; --accent:#5eead4; --accent-2:#8ab4ff;
+  --good:#8ee0b0; --gap:#f2b56b; --partial:#f5d37a;
+  --stroke:#2a3644; --chip:#1a2430; --you:#f5d37a;
+  --ring:rgba(138,180,255,.22); --ring-strong:rgba(94,234,212,.34);
+  --shadow:0 18px 40px rgba(0,0,0,.35);
+  --stage:radial-gradient(ellipse at 50% 48%, #0c1a26 0%, #070b10 68%);
+  --on-accent:#06221c;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);
+  font:14.5px/1.45 "Segoe UI",system-ui,-apple-system,sans-serif;transition:background .5s ease,color .5s ease}
+button,input,select{font:inherit;color:inherit}
+button:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* Map nodes never get the rectangular focus box (the browser default is a black box around the node and its label).
+   Keyboard focus shows as a thicker disc ring plus a soft halo instead. */
+.node:focus,.node:focus-visible{outline:none}
+.app{min-height:100vh;display:flex;flex-direction:column;padding:0 24px 20px}
+header{display:flex;justify-content:space-between;gap:20px;align-items:flex-end;flex-wrap:wrap;padding:18px 4px 14px;border-bottom:1px solid var(--stroke)}
+.eyebrow{font-size:11px;letter-spacing:.16em;font-weight:700;text-transform:uppercase;color:var(--accent)}
+h1{margin:4px 0 0;font:640 28px/1.1 "Segoe UI",sans-serif;letter-spacing:-.02em}
+.sub{margin:4px 0 0;color:var(--muted);font-size:13.5px;max-width:560px}
+.head-right{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.kpis{display:flex;gap:10px;flex-wrap:wrap}
+.kpi{background:var(--chip);border:1px solid var(--stroke);border-radius:14px;padding:8px 14px;min-width:92px}
+.kpi span{display:block;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.kpi strong{display:block;font:640 22px/1.15 "Segoe UI",sans-serif;margin-top:2px}
+.seg{display:inline-flex;border:1px solid var(--stroke);border-radius:999px;overflow:hidden;background:var(--chip);padding:3px;gap:2px}
+.seg button{border:0;background:transparent;color:var(--muted);padding:6px 16px;font-size:13px;font-weight:650;cursor:pointer;border-radius:999px;transition:background .25s ease,color .25s ease}
+.seg button[aria-checked="true"],.seg button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
+.seg.small button{padding:4px 10px;font-size:12px}
+.icon-btn{border:1px solid var(--stroke);background:var(--chip);border-radius:999px;padding:6px 12px;font-size:12.5px;cursor:pointer}
+.icon-btn:hover{border-color:var(--accent)}
+.toolbar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:12px 4px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;color:var(--muted);font-size:12.5px;margin-left:auto;align-items:center}
+.legend i{display:inline-block;width:22px;height:0;border-top:1.5px dashed var(--ring);vertical-align:middle;margin-right:6px}
+.legend i.strong{border-top:1.5px solid var(--ring-strong)}
+.banner{margin:0 4px 10px;border:1px solid var(--gap);color:var(--gap);border-radius:12px;padding:8px 12px;font-size:13px;display:none}
+.banner.on{display:block}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 372px;gap:18px;flex:1;min-height:0;align-items:start}
+.stage{position:sticky;top:12px;height:max(560px, calc(100vh - 214px));border:1px solid var(--stroke);border-radius:22px;overflow:hidden;background:var(--stage);transition:background .5s ease,border-color .5s ease}
+#radial{position:absolute;left:0;top:0;display:block;overflow:hidden}
+.stage-foot{position:absolute;left:18px;bottom:12px;color:var(--muted);font-size:12px;pointer-events:none}
+.stage-foot .sep{margin:0 6px;opacity:.6}
+.empty-note{position:absolute;inset:0;display:none;place-items:center;text-align:center;padding:30px;color:var(--muted)}
+.empty-note.on{display:grid}
+.ring{fill:none;stroke:var(--ring);stroke-width:1.2;stroke-dasharray:3 6}
+.ring.strong{stroke:var(--ring-strong);stroke-dasharray:none;stroke-width:1.6}
+.ring-label{font:650 10.5px "Segoe UI",sans-serif;fill:var(--muted);letter-spacing:.08em;text-anchor:middle;transition:opacity .4s ease}
+svg.narrow .node .name{font-size:11px}
+svg.narrow .node .dept{display:none}
+svg.narrow .node .pct{font-size:9.5px}
+svg.narrow .ring-label{font-size:9.5px}
+.link{stroke:var(--accent);stroke-width:1.4;opacity:0;transition:opacity .4s ease}
+.link.on{opacity:.75}
+.node{cursor:pointer;transition:opacity .45s ease}
+.node .halo{fill:var(--accent);opacity:0;transition:opacity .3s ease}
+.node:hover .halo,.node:focus-visible .halo,.node.selected .halo{opacity:.18}
+.node:focus-visible .halo{opacity:.34}
+.node .disc{fill:var(--panel-solid);stroke:var(--accent-2);stroke-width:1.6;transition:stroke .3s ease}
+.node.career .disc{stroke:var(--accent)}
+.node.current .disc{stroke:var(--you);stroke-dasharray:4 3}
+.node.selected .disc{stroke:var(--you);stroke-width:2.4;stroke-dasharray:none}
+.node:focus-visible .disc{stroke-width:3.6}
+.node .pct{font:700 11px "Segoe UI",sans-serif;fill:var(--text);text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.node .name{font:650 12.5px "Segoe UI",sans-serif;fill:var(--text);paint-order:stroke;stroke:var(--bg);stroke-width:3.5px;stroke-linejoin:round;pointer-events:none;transition:opacity .4s ease}
+.node .dept{font:500 11px "Segoe UI",sans-serif;fill:var(--muted);paint-order:stroke;stroke:var(--bg);stroke-width:3px;pointer-events:none;transition:opacity .4s ease}
+.node .dept.cur{fill:var(--you);font-weight:650}
+.node.dim{opacity:.28}
+.camera.zoomed .node.dim .name,.camera.zoomed .node.dim .dept,.camera.zoomed .ring-label{opacity:0}
+.center .glow{fill:var(--you);opacity:.10}
+.center .disc{fill:var(--panel-solid);stroke:var(--you);stroke-width:2}
+.center .mono{font:700 24px "Segoe UI",sans-serif;fill:var(--you);text-anchor:middle;dominant-baseline:central}
+.center .you-lbl{font:700 10.5px "Segoe UI",sans-serif;letter-spacing:.14em;fill:var(--muted);text-anchor:middle}
+.camera{transition:transform .75s cubic-bezier(.22,.7,.25,1)}
+@media (prefers-reduced-motion: reduce){.camera,.node{transition:none}}
+.side{display:flex;flex-direction:column;gap:14px;min-width:0}
+.card{background:var(--panel);border:1px solid var(--stroke);border-radius:20px;box-shadow:var(--shadow);transition:background .5s ease,border-color .5s ease}
+.you-card .top{display:flex;gap:12px;align-items:center;padding:16px 16px 10px}
+.monogram{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;flex:none;font-weight:700;font-size:16px;color:var(--you);background:color-mix(in srgb,var(--you) 14%,var(--panel-solid));box-shadow:0 0 0 2px var(--you)}
+.monogram.sm{width:26px;height:26px;font-size:10.5px;box-shadow:0 0 0 1.5px var(--accent);color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--panel-solid))}
+.you-card h2{margin:0;font-size:17px;font-weight:650;letter-spacing:-.01em}
+.you-card .role,.you-card .place{margin:2px 0 0;color:var(--muted);font-size:12.5px}
+.you-badge{display:inline-block;margin-left:6px;font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--you);border:1px solid color-mix(in srgb,var(--you) 60%,transparent);border-radius:999px;padding:1px 7px;vertical-align:middle}
+.skills-block{padding:4px 16px 16px}
+.side.detail-open .skills-block{display:none}
+.side.detail-open .you-card .top{padding-bottom:14px}
+.skills-label{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:700;margin-bottom:8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--stroke);background:var(--chip);border-radius:999px;padding:4px 10px 4px 11px;font-size:12px;font-weight:600}
+.cover{margin-top:10px;color:var(--muted);font-size:12px}
+.detail{padding:0;overflow:hidden;display:none;flex-direction:column}
+.detail.open{display:flex}
+.dhead{padding:14px 16px 12px;position:relative;border-bottom:1px solid var(--stroke)}
+.back{border:0;background:transparent;color:var(--accent);font-size:12.5px;font-weight:650;padding:0 0 8px;cursor:pointer}
+.close{position:absolute;top:10px;right:10px;width:28px;height:28px;border:0;border-radius:8px;background:transparent;color:var(--muted);cursor:pointer;display:grid;place-items:center;font-size:18px;line-height:1}
+.close:hover{background:var(--chip);color:var(--text)}
+.kind{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent-2);font-weight:700}
+.kind.career{color:var(--accent)}
+.cur-tag{display:inline-block;margin-left:8px;font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:none;color:var(--you);border:1px solid color-mix(in srgb,var(--you) 60%,transparent);border-radius:999px;padding:1px 8px}
+.detail h2{margin:3px 0 2px;font-size:20px;font-weight:650;letter-spacing:-.015em;padding-right:28px}
+.meta{color:var(--muted);font-size:12.5px}
+.dbody{padding:14px 16px 16px}
+.score-row{display:flex;gap:14px;align-items:center;margin-bottom:12px}
+.score-ring{position:relative;width:74px;height:74px;flex:none}
+.score-ring svg{width:74px;height:74px;transform:rotate(-90deg)}
+.score-ring .track{fill:none;stroke:var(--stroke);stroke-width:7}
+.score-ring .val{fill:none;stroke:var(--accent);stroke-width:7;stroke-linecap:round}
+.score-ring b{position:absolute;inset:0;display:grid;place-items:center;font:700 17px "Segoe UI",sans-serif}
+.score-text strong{display:block;font-size:14.5px}
+.score-text span{color:var(--muted);font-size:12.5px}
+.about{margin:0 0 14px;font-size:13.5px}
+.sec-title{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:700;margin:14px 0 8px}
+.req{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.req li{border:1px solid var(--stroke);border-radius:14px;padding:8px 12px;background:color-mix(in srgb,var(--chip) 70%,transparent)}
+.req .line{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.req .sk{font-weight:650;font-size:13.5px}
+
+.sk .mark{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;margin-right:8px;font-size:12px;font-weight:800;vertical-align:middle}
+.sk .mark.yes{color:var(--good);background:color-mix(in srgb,var(--good) 14%,transparent)}
+.sk .mark.no{color:var(--gap);background:color-mix(in srgb,var(--gap) 12%,transparent)}
+.empty-li{color:var(--muted);font-size:12.5px;font-style:italic}
+.status{font-size:11.5px;font-weight:700;border-radius:999px;padding:2px 9px;white-space:nowrap}
+.status.match{color:var(--good);background:color-mix(in srgb,var(--good) 14%,transparent)}
+.status.partial{color:var(--partial);background:color-mix(in srgb,var(--partial) 16%,transparent)}
+.status.missing{color:var(--gap);background:color-mix(in srgb,var(--gap) 14%,transparent)}
+.mentor-label{margin-top:7px;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.mentors{margin-top:5px;display:flex;flex-direction:column;gap:6px}
+.mentor{display:flex;gap:9px;align-items:center;font-size:12.5px}
+.mentor .m-who{min-width:0}
+.mentor .m-name{font-weight:600}
+.mentor .m-role{color:var(--muted);font-size:11.5px}
+.mentor .lvl{margin-left:auto;color:var(--muted);font-size:11.5px;text-align:right}
+.no-mentor{margin-top:6px;color:var(--muted);font-size:12px;font-style:italic}
+.closest{padding:14px 16px 16px}
+.closest ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;max-height:300px;overflow:auto}
+.closest li button{width:100%;display:flex;align-items:center;gap:10px;border:1px solid var(--stroke);background:var(--chip);border-radius:12px;padding:8px 10px;cursor:pointer;text-align:left}
+.closest li button:hover{border-color:var(--accent)}
+.closest .rank{width:22px;color:var(--muted);font-weight:700;font-size:12px}
+.closest .nm{flex:1;font-weight:600;font-size:13px}
+.closest .pc{font-weight:700;color:var(--accent);font-size:13px}
+.hint-pick{color:var(--muted);font-size:12.5px;margin:0 0 10px}
+@media (max-width: 1180px){
+  .layout{grid-template-columns:1fr;gap:14px}
+  .stage{position:relative;top:0;height:620px}
+  .side{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
+  .side .detail.open{grid-column:1 / -1}
+  .side.detail-open .you-card{grid-column:1 / -1}
+}
+@media (max-width: 720px){
+  .app{padding:0 14px 16px}
+  .side{grid-template-columns:1fr}
+  .stage{height:540px}
+}
+.hover-card{position:absolute;left:0;top:0;z-index:5;width:250px;max-width:calc(100% - 16px);padding:8px 10px 9px;border:1px solid var(--stroke);border-radius:12px;background:var(--panel-solid);box-shadow:var(--shadow);pointer-events:none;opacity:0;visibility:hidden;transition:opacity .15s ease}
+.hover-card.on{opacity:1;visibility:visible}
+.hc-head{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.hc-title{font-weight:650;font-size:13px;line-height:1.2;max-width:170px}
+.hc-cov{flex:none;text-align:right;font-weight:700;font-size:11.5px;color:var(--accent);white-space:nowrap}
+.hc-cov small{margin-left:4px;font-weight:600;font-size:10px;color:var(--muted)}
+.hc-row{display:flex;flex-wrap:wrap;align-items:center;gap:3px 6px;margin-top:6px}
+.hc-label{font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700;line-height:18px;white-space:nowrap}
+.hc-chips{display:contents}
+.hc-chip{display:inline-flex;align-items:center;border:1px solid var(--stroke);border-radius:999px;padding:0 6px;font-size:10.5px;font-weight:600;line-height:16px;background:var(--chip)}
+.hc-chip.have{color:var(--good);border-color:color-mix(in srgb,var(--good) 40%,var(--stroke))}
+.hc-chip.miss{color:var(--gap);border-color:color-mix(in srgb,var(--gap) 40%,var(--stroke))}
+.hc-mentors{font-size:11px;line-height:18px}
+.hc-mentors .m-city{color:var(--muted)}
+.hc-none{color:var(--muted);font-style:italic;font-size:11px;line-height:18px}
+@media (hover: none){.hover-card.from-pointer{opacity:0;visibility:hidden}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div>
+      <div class="eyebrow">Skills and growth</div>
+      <h1>Career Dreamer</h1>
+      <p class="sub">Start from who you are and see where you could go. Projects and roles sit closer to you when your skills cover more of the skills they need.</p>
+    </div>
+    <div class="head-right">
+      <div class="kpis" id="kpis"></div>
+      <div class="seg small" role="group" aria-label="Color style" id="styleSeg">
+        <button type="button" data-style-btn="warm" aria-pressed="true">Warm</button>
+        <button type="button" data-style-btn="night" aria-pressed="false">Night</button>
+      </div>
+      <button type="button" class="icon-btn" id="refreshBtn" aria-label="Refresh data">Refresh</button>
+    </div>
+  </header>
+
+  <div class="toolbar">
+    <div class="seg" role="radiogroup" aria-label="Show projects or careers" id="modeSeg">
+      <button type="button" role="radio" data-mode="projects" aria-checked="true">Projects</button>
+      <button type="button" role="radio" data-mode="careers" aria-checked="false">Careers</button>
+    </div>
+    <div class="legend" aria-hidden="true">
+      <span><i class="strong"></i>Strong match, 85% and up</span>
+      <span><i></i>60% and up</span>
+    </div>
+  </div>
+  <div class="banner" id="banner" role="status"></div>
+
+  <main class="layout">
+    <section class="stage" aria-label="Radial match map">
+      <svg id="radial" role="group" aria-label="Projects and roles arranged by match"></svg>
+      <div class="empty-note" id="emptyNote"><div id="emptyText"></div></div>
+      <div class="hover-card" id="hoverCard" role="tooltip" aria-hidden="true"></div>
+      <div class="stage-foot"><span id="footMode">Projects</span><span class="sep">&#183;</span><span id="footStamp">Live from SharePoint lists</span><span class="sep">&#183;</span>Click a node to zoom in</div>
+    </section>
+
+    <aside class="side" id="side">
+      <section class="card you-card" aria-label="You">
+        <div class="top">
+          <div class="monogram" id="meMono" aria-hidden="true">?</div>
+          <div>
+            <h2><span id="meName">Loading</span><span class="you-badge" id="meBadge">You</span></h2>
+            <p class="role" id="meRole"></p>
+            <p class="place" id="mePlace"></p>
+          </div>
+        </div>
+        <div class="skills-block">
+          <div class="skills-label">Your skills</div>
+          <div class="chips" id="youSkills"></div>
+          <div class="cover" id="cover"></div>
+        </div>
+      </section>
+      <section class="card closest" id="closest" aria-label="Closest matches"></section>
+      <section class="card detail" id="detail" aria-live="polite"></section>
+    </aside>
+  </main>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ============================== Config ============================== */
+  var STRONG = 85, MIDDLE = 60;   // ring thresholds in percent
+  var MAX_NODES = 20;             // nodes drawn on the rings; the side list shows all
+  var LABELS = ["People Skills", "Skills", "Projects", "ProjectSkills", "Job Roles", "RoleSkills"];
+
+  /* ============================== Small helpers ============================== */
+  var D = document;
+  function $(id) { return D.getElementById(id); }
+  function h(tag, cls, text) { var n = D.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
+  var SVG_NS = "http://www.w3.org/2000/svg";
+  function se(name, attrs, text) {
+    var n = D.createElementNS(SVG_NS, name);
+    for (var k in attrs) if (Object.prototype.hasOwnProperty.call(attrs, k)) n.setAttribute(k, attrs[k]);
+    if (text != null) n.textContent = text;
+    return n;
+  }
+  /* Text helpers written without backslash characters, because the save step can drop them. */
+  function isSpace(ch) {
+    var c = ch.charCodeAt(0);
+    return c === 32 || c === 9 || c === 10 || c === 13 || c === 12 || c === 11 || c === 160 || c === 8232 || c === 8233 || c === 65279;
+  }
+  function squash(s) {
+    var out = [], gap = false, i, ch;
+    for (i = 0; i < s.length; i++) {
+      ch = s.charAt(i);
+      if (isSpace(ch)) { if (out.length) gap = true; }
+      else { if (gap) out.push(" "); gap = false; out.push(ch); }
+    }
+    return out.join("");
+  }
+  function stripTags(s) {
+    var out = "", i = 0, j;
+    while (i < s.length) {
+      if (s.charAt(i) === "<") {
+        j = s.indexOf(">", i + 1);
+        if (j < 0) { out += s.slice(i); break; }
+        i = j + 1;
+      } else { out += s.charAt(i); i++; }
+    }
+    return out;
+  }
+  function stripLookupPrefix(s) {
+    var i = 0;
+    while (i < s.length && s.charAt(i) >= "0" && s.charAt(i) <= "9") i++;
+    if (i > 0 && s.charAt(i) === ";" && s.charAt(i + 1) === "#") return s.slice(i + 2);
+    return s;
+  }
+  function norm(s) { return squash(stripTags(String(s == null ? "" : s))).toLowerCase(); }
+  function cleanName(s) { return squash(stripTags(stripLookupPrefix(squash(String(s == null ? "" : s))))); }
+  function num(v) { var n = parseFloat(String(v == null ? "" : v).replace(",", ".")); return isFinite(n) ? n : NaN; }
+  function fmt(n) { var r = Math.round(n * 10) / 10; return (r % 1 === 0) ? String(r) : r.toFixed(1); }
+  function initials(name) {
+    var p = cleanName(name).split(" ").filter(Boolean);
+    if (!p.length) return "?";
+    return (p[0][0] + (p.length > 1 ? p[p.length - 1][0] : "")).toUpperCase();
+  }
+  function dateVal(s) {
+    var t = String(s || "").trim();
+    if (!t) return 0;
+    var d = new Date(t);
+    if (!isNaN(d.getTime())) return d.getTime();
+    var parts = t.split("/").join(".").split(".");
+    if (parts.length !== 3 || parts[2].length !== 4) return 0;
+    for (var i = 0; i < 3; i++) for (var j = 0; j < parts[i].length; j++) if (parts[i].charAt(j) < "0" || parts[i].charAt(j) > "9") return 0;
+    var mo = +parts[0], dy = +parts[1], yr = +parts[2];
+    if (mo < 1 || mo > 12 || dy < 1 || dy > 31) return 0;
+    return new Date(yr, mo - 1, dy).getTime();
+  }
+
+  /* ============================== LiveData reading ============================== */
+  function readManifest() {
+    var items = [];
+    var nodes = D.querySelectorAll("script.ka-livedata-manifest");
+    for (var i = 0; i < nodes.length; i++) {
+      try { var arr = JSON.parse(nodes[i].textContent); for (var j = 0; j < arr.length; j++) items.push(arr[j]); } catch (e) {}
+    }
+    return items;
+  }
+  function findEntry(results, item) {
+    if (results[item.spItemUrl]) return results[item.spItemUrl];
+    var keys = Object.keys(results);
+    for (var i = 0; i < keys.length; i++) if (item.listId && keys[i].slice(-String(item.listId).length) === item.listId) return results[keys[i]];
+    return null;
+  }
+  // returns { rows: [obj], error } for one manifest item
+  function readList(results, item) {
+    var entry = findEntry(results, item);
+    if (!entry) return { rows: [], error: "No data came back for this list." };
+    if (entry.error) return { rows: [], error: String(entry.error) };
+    var data;
+    try { data = typeof entry.content === "string" ? JSON.parse(entry.content) : entry.content; } catch (e) { return { rows: [], error: "The list data could not be read." }; }
+    var headers = (data && data.headers) || [];
+    var out = [];
+    var rows = (data && data.rows) || [];
+    for (var i = 0; i < rows.length; i++) {
+      var r = rows[i], o = {};
+      if (Array.isArray(r)) { for (var c = 0; c < headers.length; c++) o[headers[c]] = r[c]; }
+      else { o = r; }
+      out.push(o);
+    }
+    return { rows: out, error: "" };
+  }
+
+  /* ============================== Model ============================== */
+  var model = null;   // built from the lists
+  function build(raw) {
+    var m = { skillByKey: {}, skills: [], people: [], peopleByKey: {}, projects: [], roles: [], unmatched: {} };
+
+    // skills (active only) with aliases
+    raw["Skills"].forEach(function (r) {
+      if (!r.Title || norm(r.Active) === "no") return;
+      var s = { title: cleanName(r.Title), key: norm(r.Title) };
+      m.skills.push(s); m.skillByKey[s.key] = s;
+      String(r.Aliases || "").split(";").forEach(function (a) { if (norm(a)) m.skillByKey[norm(a)] = s; });
+    });
+    function canon(name) { var s = m.skillByKey[norm(name)]; return s ? s.key : ""; }
+
+    // people and their skills, from People Skills only
+    var lastSynced = 0;
+    raw["People Skills"].forEach(function (r) {
+      var nm = cleanName(r.Title); if (!nm) return;
+      var p = { name: nm, key: norm(nm), upn: norm(r.UserPrincipalName), job: cleanName(r.JobTitle), dept: cleanName(r.Department),
+                city: cleanName(r.City), country: cleanName(r.Country), skills: {} };
+      String(r.Skills || "").split(";").forEach(function (sn) {
+        sn = cleanName(sn); if (!sn) return;
+        var k = canon(sn);
+        if (k) p.skills[k] = true; else m.unmatched[sn] = (m.unmatched[sn] || 0) + 1;
+      });
+      m.people.push(p); m.peopleByKey[p.key] = p;
+      lastSynced = Math.max(lastSynced, dateVal(r.LastSynced));
+    });
+    m.lastSynced = lastSynced;
+
+    // targets: required skills, de-duplicated, RequiredLevel ignored
+    function group(rows, parentField) {
+      var g = {};
+      rows.forEach(function (r) {
+        var pk = norm(r[parentField]), sk = canon(r.Skill);
+        if (!pk || !sk) return;
+        var arr = (g[pk] = g[pk] || []);
+        if (arr.indexOf(sk) < 0) arr.push(sk);
+      });
+      return g;
+    }
+    var pg = group(raw["ProjectSkills"], "Project"), rg = group(raw["RoleSkills"], "Role");
+    raw["Projects"].forEach(function (r, i) {
+      if (!r.Title || norm(r.Active) === "no") return;
+      var req = pg[norm(r.Title)]; if (!req) return;
+      m.projects.push({ id: "p" + i, title: cleanName(r.Title), dept: "", timing: "", about: String(r.Description || ""), req: req });
+    });
+    raw["Job Roles"].forEach(function (r, i) {
+      if (!r.Title || norm(r.Active) === "no") return;
+      var req = rg[norm(r.Title)]; if (!req) return;
+      m.roles.push({ id: "r" + i, title: cleanName(r.Title), dept: cleanName(r.Department), timing: "", about: String(r.Description || ""), req: req });
+    });
+    return m;
+  }
+
+  function hasSkill(personKey, skillKey) {
+    var p = model.peopleByKey[personKey];
+    return !!(p && p.skills[skillKey]);
+  }
+  function skillCount(personKey) {
+    var p = model.peopleByKey[personKey], n = 0;
+    if (p) for (var k in p.skills) if (Object.prototype.hasOwnProperty.call(p.skills, k)) n++;
+    return n;
+  }
+
+  // coverage: required skills the person has, divided by required skills
+  function scoreTarget(t, personKey) {
+    var have = 0;
+    t.req.forEach(function (sk) { if (hasSkill(personKey, sk)) have++; });
+    return { pct: t.req.length ? Math.round(100 * have / t.req.length) : 0, have: have, total: t.req.length };
+  }
+  function coverageLabel(s) { return s.have + " of " + s.total; }
+  function mentorsFor(skillKey, personKey) {
+    var out = [];
+    model.people.forEach(function (p) {
+      if (p.key === personKey) return;
+      if (p.skills[skillKey]) out.push(p);
+    });
+    out.sort(function (a, b) { return a.name < b.name ? -1 : 1; });
+    return out.slice(0, 3);
+  }
+
+  /* ============================== State ============================== */
+  var state = { mode: "projects", selected: null, me: null };
+  var svg = $("radial"), stage = D.querySelector(".stage");
+  var layout = { w: 0, h: 0, cx: 0, cy: 0, R: 0, nodes: [] };
+
+  function items() { return state.mode === "projects" ? model.projects : model.roles; }
+  function skillTitle(key) { var s = model.skillByKey[key]; return s ? s.title : key; }
+  function isCurrentRole(t) { return state.mode === "careers" && state.me && state.me.job && norm(state.me.job) === norm(t.title); }
+
+  /* ---- employee fixed in this file ----
+     The PRESET_EMPLOYEE block in the head names the one employee this file is for. The page matches that
+     email (against UserPrincipalName in People Skills), then the name (against Title). It never uses the
+     signed-in user, stored choices or a picker. */
+  function trimEnds(s) {
+    var a = 0, b = s.length;
+    while (a < b && isSpace(s.charAt(a))) a++;
+    while (b > a && isSpace(s.charAt(b - 1))) b--;
+    return s.slice(a, b);
+  }
+  // Takes the first balanced { ... } object, so a stray extra } or ; after it is ignored.
+  function firstObject(s) {
+    var start = s.indexOf("{");
+    if (start < 0) return "";
+    var depth = 0, inStr = false, i, ch;
+    for (i = start; i < s.length; i++) {
+      ch = s.charAt(i);
+      if (inStr) {
+        if (ch.charCodeAt(0) === 92) { i++; continue; }
+        if (ch === '"') inStr = false;
+        continue;
+      }
+      if (ch === '"') { inStr = true; continue; }
+      if (ch === "{" || ch === "[") depth++;
+      else if (ch === "}" || ch === "]") { depth--; if (depth === 0) return s.slice(start, i + 1); }
+    }
+    return s.slice(start);
+  }
+  // Drops commas that sit right before } or ] (outside strings).
+  function dropTrailingCommas(s) {
+    var out = [], inStr = false, i, j, ch;
+    for (i = 0; i < s.length; i++) {
+      ch = s.charAt(i);
+      if (inStr) {
+        out.push(ch);
+        if (ch.charCodeAt(0) === 92 && i + 1 < s.length) { out.push(s.charAt(i + 1)); i++; continue; }
+        if (ch === '"') inStr = false;
+        continue;
+      }
+      if (ch === '"') { inStr = true; out.push(ch); continue; }
+      if (ch === ",") {
+        j = i + 1;
+        while (j < s.length && isSpace(s.charAt(j))) j++;
+        if (j < s.length && (s.charAt(j) === "}" || s.charAt(j) === "]")) continue;
+      }
+      out.push(ch);
+    }
+    return out.join("");
+  }
+  var preset = { name: "", email: "", ok: false };
+  function readPreset() {
+    var el = $("preset-employee");
+    var raw = trimEnds(el ? String(el.textContent || "") : "");
+    var txt = dropTrailingCommas(firstObject(raw));
+    try {
+      var o = JSON.parse(txt);
+      if (o && typeof o === "object" && !Array.isArray(o)) {
+        preset.name = cleanName(o.name); preset.email = squash(String(o.email == null ? "" : o.email));
+        preset.ok = !!(preset.name || preset.email);
+      }
+    } catch (e) { preset.ok = false; }
+    return preset;
+  }
+  function findPresetPerson() {
+    var email = norm(preset.email), name = norm(preset.name), i, p;
+    if (email) for (i = 0; i < model.people.length; i++) { p = model.people[i]; if (p.upn && p.upn === email) return p; }
+    if (name) for (i = 0; i < model.people.length; i++) { p = model.people[i]; if (p.key === name) return p; }
+    return null;
+  }
+  function presetNotFoundText() {
+    var who = preset.name || preset.email;
+    if (!preset.ok) return "This dashboard has no employee set, so there is no map to show. Run the dashboard skill again from your row in the Career Dreamers list.";
+    return "We could not find " + who + " in People Skills yet, so there is no map to show. Once this person is in the People Skills list, open this file again.";
+  }
+
+  /* ============================== Radial layout ============================== */
+  function ringIndex(pct) { return pct >= STRONG ? 0 : pct >= MIDDLE ? 1 : 2; }
+  // Coverage anchors -> radius as a share of the span between the innermost and outermost node radius.
+  // Lower coverage sits farther out. 0% is at the outermost radius, 50% near the inner edge of the outer band.
+  var RADIUS_ANCHORS = [[100, 0.00], [85, 0.16], [84, 0.30], [60, 0.46], [59, 0.58], [50, 0.66], [0, 1.00]];
+  var RING_SHARES = [0.23, 0.52, 1.0];   // strong boundary, 60% boundary, outer ring (share of the outer ring radius)
+  function radiusShare(pct) {
+    var A = RADIUS_ANCHORS;
+    if (pct >= A[0][0]) return A[0][1];
+    for (var i = 0; i < A.length - 1; i++) {
+      var hi = A[i], lo = A[i + 1];
+      if (pct <= hi[0] && pct >= lo[0]) {
+        var t = (hi[0] === lo[0]) ? 0 : (hi[0] - pct) / (hi[0] - lo[0]);
+        return hi[1] + t * (lo[1] - hi[1]);
+      }
+    }
+    return A[A.length - 1][1];
+  }
+  function hashStr(s) {
+    var h = 2166136261;
+    s = String(s || "");
+    for (var i = 0; i < s.length; i++) { h = h ^ s.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return h >>> 0;
+  }
+  function radiusFor(pct) {
+    return layout.rIn + radiusShare(pct) * (layout.rOut - layout.rIn);
+  }
+
+  function computeLayout() {
+    var w = Math.max(300, stage.clientWidth), hgt = Math.max(360, stage.clientHeight);
+    var scored = items().map(function (t) { return { t: t, s: scoreTarget(t, state.me.key) }; });
+    var byScore = scored.slice().sort(function (a, b) { return b.s.pct - a.s.pct || (a.t.title < b.t.title ? -1 : 1); });
+    var shown = byScore.slice(0, MAX_NODES);
+    var narrow = w < 720;
+    var nodeR = narrow ? 19 : 22;
+    var R = Math.min(w / 2, hgt / 2) - (nodeR + 8);          // outer ring near the map edge, outer nodes inside it
+    var rIn = 46 + nodeR + 16;                                 // closest node clears the center disc
+    var rOut = R - nodeR - 4;                                  // 0% node sits just inside the outer ring
+    if (rOut < rIn + 60) rOut = rIn + 60;
+    layout = { w: w, h: hgt, cx: w / 2, cy: hgt / 2, R: R, rIn: rIn, rOut: rOut, nodeR: nodeR, narrow: narrow, nodes: shown, all: byScore };
+
+    // Angles: a constellation. Departments get their own sector (loosely grouped), nodes inside a
+    // sector are spread with the golden angle plus deterministic jitter seeded by the title.
+    var groups = [], byDept = {};
+    shown.forEach(function (o) {
+      var d = o.t.dept || "";
+      if (!byDept[d]) { byDept[d] = { dept: d, items: [] }; groups.push(byDept[d]); }
+      byDept[d].items.push(o);
+    });
+    if (groups.length < 2) {
+      // no departments (Projects): one constellation over all nodes
+      groups = [{ dept: "", items: shown }];
+    } else {
+      groups.sort(function (a, b) { return hashStr(a.dept) - hashStr(b.dept); });
+    }
+    var GOLDEN = 137.507764;
+    var start = (hashStr(state.mode) % 360);
+    var total = shown.length, acc = 0;
+    groups.forEach(function (g) {
+      var span = 360 * g.items.length / total;
+      var base = start + acc;
+      g.items.sort(function (a, b) { return hashStr(a.t.title) - hashStr(b.t.title); });
+      g.items.forEach(function (o, i) {
+        var jit = ((hashStr(o.t.title + "#") % 1000) / 1000 - 0.5) * Math.min(24, span / Math.max(1, g.items.length) * 0.6);
+        var pos = g.items.length === 1 ? 0.5 : (i + 0.5) / g.items.length;
+        // golden-angle shuffle inside the sector keeps neighbors from lining up
+        var shuffled = g.items.length === 1 ? 0.5 : (((i * GOLDEN) % 360) / 360);
+        o.angle = base + (0.5 * pos + 0.5 * shuffled) * span + jit;
+      });
+      acc += span;
+    });
+    shown.forEach(function (o) {
+      o.r = radiusFor(o.s.pct);
+      var a = o.angle * Math.PI / 180;
+      o.x = layout.cx + o.r * Math.cos(a); o.y = layout.cy + o.r * Math.sin(a);
+      o.side = Math.cos(a) >= 0 ? "right" : "left";
+    });
+    separateNodes();
+  }
+
+  // Node size follows the band: bigger near the user, smaller farther out.
+  var BAND_NODE_R = { wide: [26, 22, 18], narrow: [23, 19, 16] };
+  function sizeNodes() {
+    var sizes = layout.narrow ? BAND_NODE_R.narrow : BAND_NODE_R.wide;
+    layout.nodes.forEach(function (o) {
+      var band = ringIndex(o.s.pct);
+      var share = (o.r - layout.rIn) / Math.max(1, layout.rOut - layout.rIn);
+      var lo = [0, RING_SHARES[0], RING_SHARES[1]][band], hi = [RING_SHARES[0], RING_SHARES[1], 1][band];
+      var t = Math.max(0, Math.min(1, (share - lo) / Math.max(0.001, hi - lo)));
+      var next = sizes[Math.min(2, band + 1)];
+      o.nr = sizes[band] + (next - sizes[band]) * t * 0.6;
+    });
+  }
+
+  // Keep a minimum spacing between nodes by nudging angles apart. Radii stay tied to coverage.
+  function separateNodes() {
+    var minD = layout.nodeR * 2 + (layout.narrow ? 8 : 14);
+    var nodes = layout.nodes;
+    for (var iter = 0; iter < 60; iter++) {
+      var moved = false;
+      for (var i = 0; i < nodes.length; i++) {
+        for (var j = i + 1; j < nodes.length; j++) {
+          var a = nodes[i], b = nodes[j];
+          var dx = b.x - a.x, dy = b.y - a.y, d = Math.sqrt(dx * dx + dy * dy);
+          if (d >= minD) continue;
+          var diff = b.angle - a.angle;
+          while (diff > 180) diff -= 360;
+          while (diff < -180) diff += 360;
+          var sign = diff >= 0 ? 1 : -1;
+          if (Math.abs(diff) < 0.5) sign = (hashStr(a.t.title) % 2) ? 1 : -1;
+          var avgR = Math.max(40, (a.r + b.r) / 2);
+          var step = Math.min(6, (minD - d) / avgR * 180 / Math.PI * 0.6 + 0.3);
+          a.angle -= sign * step; b.angle += sign * step;
+          moved = true;
+        }
+      }
+      nodes.forEach(function (o) {
+        var ang = o.angle * Math.PI / 180;
+        o.x = layout.cx + o.r * Math.cos(ang); o.y = layout.cy + o.r * Math.sin(ang);
+        o.side = Math.cos(ang) >= 0 ? "right" : "left";
+      });
+      if (!moved) break;
+    }
+    sizeNodes();
+  }
+
+  function render(again) {
+    hideHoverCard();
+    if (!again) wrapSet = null;
+    svg.textContent = "";
+    var has = state.me && items().length;
+    $("emptyNote").classList.toggle("on", !has);
+    if (!has) {
+      $("emptyText").textContent = !state.me ? presetNotFoundText()
+        : (state.mode === "projects" ? "No projects with required skills yet. Add rows to ProjectSkills." : "No job roles with required skills yet. Add rows to RoleSkills.");
+      layout = { w: 0, h: 0, cx: 0, cy: 0, R: 0, nodes: [], all: [] };
+      return;
+    }
+    computeLayout();
+    svg.setAttribute("viewBox", "0 0 " + layout.w + " " + layout.h);
+    svg.classList.toggle("narrow", !!layout.narrow);
+    svg.setAttribute("width", layout.w); svg.setAttribute("height", layout.h);
+    var cam = se("g", { "class": "camera" }); svg.appendChild(cam); layout.cam = cam;
+
+    var span = layout.rOut - layout.rIn;
+    var rings = [
+      { r: layout.rIn + RING_SHARES[0] * span, label: "Strong match, 85% and up", strong: true },
+      { r: layout.rIn + RING_SHARES[1] * span, label: "60% and up", strong: false },
+      { r: layout.R, label: "", strong: false }
+    ];
+    rings.forEach(function (rb) {
+      cam.appendChild(se("circle", { "class": "ring" + (rb.strong ? " strong" : ""), cx: layout.cx, cy: layout.cy, r: rb.r }));
+      if (rb.label) {
+        var t = se("text", { "class": "ring-label", x: layout.cx, y: layout.cy - rb.r + 14 }, rb.label);
+        t.setAttribute("data-ring-r", rb.r);
+        cam.appendChild(t);
+      }
+    });
+    var link = se("line", { "class": "link", x1: layout.cx, y1: layout.cy, x2: layout.cx, y2: layout.cy });
+    cam.appendChild(link); layout.link = link;
+
+    var c = se("g", { "class": "center" });
+    c.appendChild(se("circle", { "class": "glow", cx: layout.cx, cy: layout.cy, r: 80 }));
+    c.appendChild(se("circle", { "class": "disc", cx: layout.cx, cy: layout.cy, r: 46 }));
+    c.appendChild(se("text", { "class": "mono", x: layout.cx, y: layout.cy - 7 }, initials(state.me.name)));
+    c.appendChild(se("text", { "class": "you-lbl", x: layout.cx, y: layout.cy + 22 }, "YOU"));
+    cam.appendChild(c);
+
+    layout.nodes.forEach(function (o) {
+      var cur = isCurrentRole(o.t);
+      var g = se("g", { "class": "node " + (state.mode === "projects" ? "project" : "career") + (cur ? " current" : ""), tabindex: "0", role: "button",
+        "aria-label": o.t.title + ", " + coverageLabel(o.s) + " skills" + (cur ? ", your current role" : "") });
+      g.appendChild(se("circle", { "class": "halo", cx: o.x, cy: o.y, r: o.nr + 12 }));
+      g.appendChild(se("circle", { "class": "disc", cx: o.x, cy: o.y, r: o.nr }));
+      g.appendChild(se("text", { "class": "pct", x: o.x, y: o.y }, coverageLabel(o.s)));
+      var right = o.side === "right", anchor = right ? "start" : "end", lx = right ? o.x + 30 : o.x - 30;
+      var sub = state.mode === "careers" ? (cur ? "Your current role" : o.t.dept) : "";
+      var ly = sub ? o.y - 2 : o.y + 4;
+      var nameEl = se("text", { "class": "name", x: lx, y: ly, "text-anchor": anchor }, o.t.title);
+      if (layout.narrow || (wrapSet && wrapSet[o.t.title])) wrapName(nameEl, o.t.title);
+      g.appendChild(nameEl);
+      if (sub) g.appendChild(se("text", { "class": "dept" + (cur ? " cur" : ""), x: lx, y: ly + 15, "text-anchor": anchor }, sub));
+      g.addEventListener("click", function (e) { e.stopPropagation(); select(o); });
+      g.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); select(o); } });
+      g.addEventListener("pointerenter", function (e) { if (e.pointerType !== "touch") showHoverCard(o, "pointer"); });
+      g.addEventListener("pointerleave", function () { if (hoverFrom === "pointer") hideHoverCard(o); });
+      g.addEventListener("focus", function () { showHoverCard(o, "focus"); });
+      g.addEventListener("blur", function () { hideHoverCard(o); });
+      o.el = g; cam.appendChild(g);
+    });
+
+    avoidLabelClashes();
+    // If labels still overlap on a wide map, wrap the long names involved onto two lines and lay out again.
+    if (!layout.narrow) {
+      var bad = clashingNodes();
+      if (bad.length) {
+        if (!wrapSet) wrapSet = {};
+        var added = false;
+        bad.forEach(function (o) { if (!wrapSet[o.t.title]) { wrapSet[o.t.title] = true; added = true; } });
+        if (added) { render(true); return; }
+      }
+    }
+
+    applySelectionStyles(); applyCamera(false);
+  }
+
+  // Labels sit beside their node. When a side label would run into another node, another
+  // label, a ring label or the center disc, try the other side, then above, then below.
+  function bbox(t) { try { var b = t.getBBox(); return b && b.width ? b : null; } catch (e) { return null; } }
+  function rectHitsCircle(b, cx, cy, r) {
+    var px = Math.max(b.x, Math.min(cx, b.x + b.width)), py = Math.max(b.y, Math.min(cy, b.y + b.height));
+    var dx = px - cx, dy = py - cy;
+    return dx * dx + dy * dy < r * r;
+  }
+  function rectHitsRect(a, b) {
+    return a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
+  }
+  function labelEls(o) {
+    var sel = layout.narrow ? "text.name" : "text.name, text.dept";
+    return Array.prototype.slice.call(o.el.querySelectorAll(sel));
+  }
+  // Label spots around a node: 8 directions, each at a near and a far distance.
+  var LABEL_DIRS = [
+    { name: "right", ux: 1, uy: 0, anchor: "start" }, { name: "left", ux: -1, uy: 0, anchor: "end" },
+    { name: "above-right", ux: 0.75, uy: -0.66, anchor: "start" }, { name: "above-left", ux: -0.75, uy: -0.66, anchor: "end" },
+    { name: "below-right", ux: 0.75, uy: 0.66, anchor: "start" }, { name: "below-left", ux: -0.75, uy: 0.66, anchor: "end" },
+    { name: "above", ux: 0, uy: -1, anchor: "middle" }, { name: "below", ux: 0, uy: 1, anchor: "middle" }
+  ];
+  // On a narrow map, long names wrap onto two balanced lines so labels take less width.
+  function wrapName(el, title) {
+    var words = String(title).split(" ").filter(function (w) { return w.length; });
+    if (title.length <= 16 || words.length < 2) return;
+    var best = 1, bestDiff = Infinity;
+    for (var i = 1; i < words.length; i++) {
+      var a = words.slice(0, i).join(" ").length, b = words.slice(i).join(" ").length;
+      if (Math.abs(a - b) < bestDiff) { bestDiff = Math.abs(a - b); best = i; }
+    }
+    el.textContent = "";
+    var t1 = se("tspan", {}, words.slice(0, best).join(" "));
+    var t2 = se("tspan", { dy: "1.1em" }, words.slice(best).join(" "));
+    el.appendChild(t1); el.appendChild(t2);
+    el.setAttribute("data-lines", "2");
+  }
+
+  function labelCandidates(o) {
+    var out = [], outward = o.side === "left" ? "left" : "right";
+    var vx = o.x - layout.cx, vy = o.y - layout.cy, vl = Math.sqrt(vx * vx + vy * vy) || 1;
+    vx = vx / vl; vy = vy / vl;
+    [0, 7, 14].forEach(function (extra) {
+      LABEL_DIRS.forEach(function (d) {
+        var radial = d.ux * vx + d.uy * vy;      // > 0 points away from the center
+        var pref = radial > 0.3 ? 0 : (radial < -0.3 ? 1 : 0.5);
+        if (d.name !== outward && pref === 0) pref = 0.25;
+        out.push({ dir: d, extra: extra, pref: pref + extra / 40 });
+      });
+    });
+    out.sort(function (a, b) { return a.pref - b.pref; });
+    return out;
+  }
+  function placeLabelAt(o, cand) {
+    var d = cand.dir, gap = o.nr + 7 + cand.extra;
+    var px = o.x + d.ux * gap, py = o.y + d.uy * gap;
+    var els = labelEls(o);
+    var name = o.el.querySelector("text.name");
+    var lines = 0;
+    els.forEach(function (t) { lines += t.getAttribute("data-lines") === "2" ? 2 : 1; });
+    var lh = layout.narrow ? 13 : 14, seen = 0;
+    els.forEach(function (t) {
+      var tl = t.getAttribute("data-lines") === "2" ? 2 : 1;
+      var y;
+      if (d.uy === 0) y = py + 4 - (lines - 1) * lh / 2 + seen * lh;
+      else if (d.uy < 0) y = py - 4 - (lines - 1 - seen) * lh;
+      else y = py + 12 + seen * lh;
+      seen += tl;
+      t.setAttribute("x", px);
+      Array.prototype.slice.call(t.querySelectorAll("tspan")).forEach(function (ts) { ts.setAttribute("x", px); });
+      t.setAttribute("text-anchor", d.anchor);
+      t.setAttribute("y", y);
+    });
+    o.labelPos = d.name;
+  }
+  function labelCost(o, obstacles) {
+    var cost = 0;
+    labelEls(o).forEach(function (t) {
+      var b = bbox(t); if (!b) return;
+      b = { x: b.x - 3, y: b.y - 2, width: b.width + 6, height: b.height + 4 };
+      if (rectOutsideMap(b)) cost += 100;
+      obstacles.circles.forEach(function (c) { if (rectHitsCircle(b, c.x, c.y, c.r)) cost += (c.w || 10); });
+      obstacles.rects.forEach(function (r) { if (rectHitsRect(b, r)) cost += 8; });
+    });
+    return cost;
+  }
+  function labelRects(o) {
+    var out = [];
+    labelEls(o).forEach(function (t) { var b = bbox(t); if (b) out.push(b); });
+    return out;
+  }
+  function rectOutsideMap(b) {
+    var m = 6;
+    return b.x < m || b.y < m || b.x + b.width > layout.w - m || b.y + b.height > layout.h - m;
+  }
+  function nodeCircles(except) {
+    var circles = [{ x: layout.cx, y: layout.cy, r: 84, w: 60 }];   // center disc plus its glow
+    layout.nodes.forEach(function (n) { if (n !== except) circles.push({ x: n.x, y: n.y, r: n.nr + 5 }); });
+    return circles;
+  }
+  function rectDist(b, x, y) {
+    var px = Math.max(b.x, Math.min(x, b.x + b.width)), py = Math.max(b.y, Math.min(y, b.y + b.height));
+    return Math.sqrt((px - x) * (px - x) + (py - y) * (py - y));
+  }
+  // A label should clearly belong to its own node: penalize distance from its node and being
+  // closer to another node than to its own.
+  function associationCost(o) {
+    var rects = labelRects(o); if (!rects.length) return 0;
+    var box = { x: Infinity, y: Infinity, x2: -Infinity, y2: -Infinity };
+    rects.forEach(function (b) { box.x = Math.min(box.x, b.x); box.y = Math.min(box.y, b.y); box.x2 = Math.max(box.x2, b.x + b.width); box.y2 = Math.max(box.y2, b.y + b.height); });
+    box = { x: box.x, y: box.y, width: box.x2 - box.x, height: box.y2 - box.y };
+    var own = rectDist(box, o.x, o.y) - o.nr;
+    var cost = Math.max(0, own - 10) * 0.25;
+    layout.nodes.forEach(function (n) {
+      if (n === o) return;
+      var dn = rectDist(box, n.x, n.y) - n.nr;
+      if (dn < own + 6) cost += 6;
+    });
+    return cost;
+  }
+  function bestLabelFor(o, obstacles) {
+    var cands = labelCandidates(o), best = cands[0], bestCost = Infinity;
+    for (var i = 0; i < cands.length; i++) {
+      placeLabelAt(o, cands[i]);
+      var c = labelCost(o, obstacles) + associationCost(o) + cands[i].pref * 0.1;
+      if (c < bestCost) { bestCost = c; best = cands[i]; }
+      if (c < 0.1) break;
+    }
+    placeLabelAt(o, best);
+    o.labelCand = best;
+    return bestCost;
+  }
+  function ringCaptions() {
+    return Array.prototype.slice.call(layout.cam.querySelectorAll("text.ring-label"));
+  }
+  function captionRects() {
+    var out = [];
+    ringCaptions().forEach(function (t) { var b = bbox(t); if (b) out.push(b); });
+    return out;
+  }
+  // Ring captions sit on their ring at the angle with the most open space.
+  function placeRingCaptions(obstacles) {
+    var done = [];
+    ringCaptions().forEach(function (t) {
+      var rr = parseFloat(t.getAttribute("data-ring-r"));
+      var best = null, bestCost = Infinity;
+      for (var k = 0; k < 36; k++) {
+        var ang = (-90 + k * 10) * Math.PI / 180;
+        var x = layout.cx + rr * Math.cos(ang), y = layout.cy + rr * Math.sin(ang) + 4;
+        t.setAttribute("x", x); t.setAttribute("y", y);
+        var b = bbox(t); if (!b) continue;
+        b = { x: b.x - 4, y: b.y - 3, width: b.width + 8, height: b.height + 6 };
+        var c = rectOutsideMap(b) ? 100 : 0;
+        obstacles.circles.forEach(function (cc) { if (rectHitsCircle(b, cc.x, cc.y, cc.r + 3)) c += 10; });
+        obstacles.rects.forEach(function (r) { if (rectHitsRect(b, r)) c += 10; });
+        done.forEach(function (r) { if (rectHitsRect(b, r)) c += 10; });
+        if (Math.sin(ang) > 0.3) c += 1;
+        if (c < bestCost) { bestCost = c; best = { x: x, y: y, b: b }; }
+      }
+      if (best) { t.setAttribute("x", best.x); t.setAttribute("y", best.y); done.push(best.b); }
+    });
+  }
+  function totalLabelCost() {
+    var caps = captionRects(), total = 0;
+    layout.nodes.forEach(function (o) {
+      var others = caps.slice();
+      layout.nodes.forEach(function (n) { if (n !== o) others = others.concat(labelRects(n)); });
+      total += labelCost(o, { circles: nodeCircles(o), rects: others }) + associationCost(o);
+    });
+    return total;
+  }
+  var wrapSet = null;
+  function padded(b) { return { x: b.x - 3, y: b.y - 2, width: b.width + 6, height: b.height + 4 }; }
+  // Nodes whose labels clash with another label or ring caption, or run off the map edge.
+  function clashingNodes() {
+    var caps = captionRects().map(padded), out = [];
+    layout.nodes.forEach(function (o) {
+      var mine = labelRects(o).map(padded), hit = false;
+      mine.forEach(function (b) {
+        if (rectOutsideMap(b)) hit = true;
+        caps.forEach(function (c) { if (rectHitsRect(b, c)) hit = true; });
+        layout.nodes.forEach(function (n) {
+          if (n === o) return;
+          labelRects(n).map(padded).forEach(function (r) { if (rectHitsRect(b, r)) hit = true; });
+        });
+      });
+      if (hit) out.push(o);
+    });
+    return out;
+  }
+  function avoidLabelClashes() {
+    // pass 1: node labels, outer nodes first (least room near the edge)
+    var order = layout.nodes.slice().sort(function (a, b) { return b.r - a.r; });
+    var placed = [];
+    order.forEach(function (o) {
+      bestLabelFor(o, { circles: nodeCircles(o), rects: placed });
+      placed = placed.concat(labelRects(o));
+    });
+    // pass 2: ring captions to the clearest angle
+    placeRingCaptions({ circles: nodeCircles(null), rects: placed });
+    // pass 3: relaxation, retry each label against everything else
+    for (var iter = 0; iter < 4; iter++) {
+      var before = totalLabelCost();
+      if (before === 0) break;
+      order.forEach(function (o) {
+        var others = captionRects();
+        layout.nodes.forEach(function (n) { if (n !== o) others = others.concat(labelRects(n)); });
+        bestLabelFor(o, { circles: nodeCircles(o), rects: others });
+      });
+      if (totalLabelCost() >= before) break;
+    }
+  }
+
+  function nodeFor(t) { for (var i = 0; i < layout.nodes.length; i++) if (layout.nodes[i].t === t) return layout.nodes[i]; return null; }
+  function currentNode() { return state.selected ? nodeFor(state.selected) : null; }
+
+  function applySelectionStyles() {
+    var sel = currentNode();
+    layout.nodes.forEach(function (o) { o.el.classList.toggle("selected", o === sel); o.el.classList.toggle("dim", !!sel && o !== sel); });
+    if (!layout.link) return;
+    if (sel) { layout.link.setAttribute("x2", sel.x); layout.link.setAttribute("y2", sel.y); layout.link.classList.add("on"); }
+    else layout.link.classList.remove("on");
+  }
+
+  function applyCamera(animate) {
+    var cam = layout.cam; if (!cam) return;
+    var sel = currentNode();
+    if (!animate) cam.style.transition = "none";
+    if (!sel) { cam.style.transform = "translate(0px, 0px) scale(1)"; cam.classList.remove("zoomed"); }
+    else {
+      var pad = 20, boxes = [];
+      cam.querySelectorAll(".node").forEach(function (g) {
+        var dim = g.classList.contains("dim");
+        g.querySelectorAll("circle.disc, text").forEach(function (n) {
+          var b; try { b = n.getBBox(); } catch (e) { return; }
+          boxes.push({ x1: b.x, y1: b.y, x2: b.x + b.width, y2: b.y + b.height, dim: dim });
+        });
+      });
+      var fx = (layout.cx + sel.x) / 2, fy = (layout.cy + sel.y) / 2;
+      var fits = function (sc) {
+        var tx = layout.cx - fx * sc, ty = layout.cy - fy * sc;
+        for (var i = 0; i < boxes.length; i++) {
+          var b = boxes[i]; if (b.dim) continue;
+          if (b.x1 * sc + tx < pad || b.x2 * sc + tx > layout.w - pad || b.y1 * sc + ty < pad || b.y2 * sc + ty > layout.h - pad) return false;
+        }
+        return true;
+      };
+      var s = 1;
+      for (var cand = 1.6; cand >= 1; cand -= 0.05) if (fits(cand)) { s = cand; break; }
+      cam.style.transformOrigin = "0 0";
+      cam.style.transform = "translate(" + (layout.cx - fx * s) + "px, " + (layout.cy - fy * s) + "px) scale(" + s + ")";
+      cam.classList.add("zoomed");
+    }
+    if (!animate) { void cam.getBoundingClientRect(); cam.style.transition = ""; }
+  }
+
+  function select(o) { hideHoverCard(); state.selected = o ? o.t : null; applySelectionStyles(); applyCamera(true); renderSide(); }
+
+  /* ============================== Side panel ============================== */
+  function renderYou() {
+    var me = state.me;
+    $("meMono").textContent = me ? initials(me.name) : "?";
+    $("meName").textContent = me ? me.name : (preset.name || "Not found");
+    $("meBadge").style.display = me ? "" : "none";
+    $("meRole").textContent = me ? (me.job || "Role not set") : "Not in People Skills yet";
+    $("mePlace").textContent = me ? [me.city, me.country].filter(Boolean).join(", ") : "";
+    var box = $("youSkills"); box.textContent = "";
+    var cover = $("cover"); cover.textContent = "";
+    if (!me) return;
+    var rows = model.skills.filter(function (sk) { return me.skills[sk.key]; });
+    rows.forEach(function (sk) { box.appendChild(h("span", "chip", sk.title)); });
+    cover.textContent = rows.length
+      ? rows.length + (rows.length === 1 ? " skill" : " skills") + " from your People Skills profile."
+      : "No skills found on this person's People Skills profile yet.";
+  }
+
+  function renderKpis() {
+    var box = $("kpis"); box.textContent = "";
+    var list = state.me ? items() : [];
+    var strong = state.me ? list.filter(function (t) { return scoreTarget(t, state.me.key).pct >= STRONG; }).length : 0;
+    [[state.mode === "projects" ? "Projects" : "Roles", list.length], ["Strong matches", strong], ["Your skills", state.me ? skillCount(state.me.key) : 0]].forEach(function (k) {
+      var d = h("div", "kpi"); d.appendChild(h("span", "", k[0])); d.appendChild(h("strong", "", String(k[1]))); box.appendChild(d);
+    });
+  }
+
+  function renderClosest() {
+    var box = $("closest"); box.textContent = "";
+    box.appendChild(h("div", "skills-label", state.mode === "projects" ? "Projects by match" : "Career paths by match"));
+    box.appendChild(h("p", "hint-pick", "Pick one to zoom in and see the skills you have, the skills you are missing, and who can help."));
+    var ol = h("ol");
+    (layout.all || []).forEach(function (o, i) {
+      var li = h("li"), b = h("button"); b.type = "button";
+      b.appendChild(h("span", "rank", String(i + 1)));
+      var label = o.t.title + (isCurrentRole(o.t) ? " (your current role)" : "");
+      b.appendChild(h("span", "nm", label));
+      b.appendChild(h("span", "pc", coverageLabel(o.s) + " skills"));
+      b.addEventListener("click", function () { var n = nodeFor(o.t); if (n) select(n); else { state.selected = o.t; renderSide(); } });
+      li.appendChild(b); ol.appendChild(li);
+    });
+    box.appendChild(ol);
+  }
+
+  function skillRow(key, have) {
+    var li = h("li"), line = h("div", "line");
+    var name = h("span", "sk");
+    name.appendChild(h("span", "mark " + (have ? "yes" : "no"), have ? "✓" : "○"));
+    name.appendChild(h("span", "", skillTitle(key)));
+    line.appendChild(name);
+    line.appendChild(h("span", "status " + (have ? "match" : "missing"), have ? "Have it" : "Missing"));
+    li.appendChild(line);
+    if (!have) {
+      var mentors = mentorsFor(key, state.me.key);
+      if (mentors.length) {
+        li.appendChild(h("div", "mentor-label", mentors.length === 1 ? "Has this skill" : "Have this skill"));
+        var mb = h("div", "mentors");
+        mentors.forEach(function (p) {
+          var row = h("div", "mentor");
+          row.appendChild(h("span", "monogram sm", initials(p.name)));
+          var who = h("div", "m-who");
+          who.appendChild(h("span", "m-name", p.name));
+          var sub = [p.job, p.city].filter(Boolean).join(", ");
+          if (sub) who.appendChild(h("span", "m-role", " · " + sub));
+          row.appendChild(who);
+          mb.appendChild(row);
+        });
+        li.appendChild(mb);
+      } else li.appendChild(h("div", "no-mentor", "No one else has this skill in People Skills yet."));
+    }
+    return li;
+  }
+
+  function renderDetail() {
+    var box = $("detail"); box.textContent = "";
+    var sel = state.selected && state.me ? state.selected : null;
+    if (!sel) { box.classList.remove("open"); return; }
+    box.classList.add("open");
+    var s = scoreTarget(sel, state.me.key), isCareer = state.mode === "careers", cur = isCurrentRole(sel);
+
+    var head = h("div", "dhead");
+    var back = h("button", "back", "Back to all " + (isCareer ? "roles" : "projects")); back.type = "button";
+    back.addEventListener("click", function () { select(null); }); head.appendChild(back);
+    var close = h("button", "close", "✕"); close.type = "button"; close.setAttribute("aria-label", "Close details");
+    close.addEventListener("click", function () { select(null); }); head.appendChild(close);
+    var kind = h("div", "kind" + (isCareer ? " career" : ""), isCareer ? "Career path" : "Project");
+    if (cur) kind.appendChild(h("span", "cur-tag", "Your current role"));
+    head.appendChild(kind);
+    head.appendChild(h("h2", "", sel.title));
+    var meta = [sel.dept, sel.timing].filter(Boolean).join(" · ");
+    if (meta) head.appendChild(h("div", "meta", meta));
+    box.appendChild(head);
+
+    var body = h("div", "dbody");
+    var sr = h("div", "score-row"), ring = h("div", "score-ring");
+    var rs = se("svg", { viewBox: "0 0 74 74", "aria-hidden": "true" }), C = 2 * Math.PI * 31;
+    rs.appendChild(se("circle", { "class": "track", cx: 37, cy: 37, r: 31 }));
+    rs.appendChild(se("circle", { "class": "val", cx: 37, cy: 37, r: 31, "stroke-dasharray": C.toFixed(2), "stroke-dashoffset": (C * (1 - s.pct / 100)).toFixed(2) }));
+    ring.appendChild(rs); ring.appendChild(h("b", "", coverageLabel(s))); sr.appendChild(ring);
+    var st = h("div", "score-text");
+    st.appendChild(h("strong", "", "You have " + coverageLabel(s) + " skills" + (isCareer ? " for this role" : " for this project")));
+    var gaps = s.total - s.have;
+    st.appendChild(h("span", "", gaps === 0 ? "You have every skill it needs." : gaps + (gaps === 1 ? " skill missing" : " skills missing")));
+    sr.appendChild(st); body.appendChild(sr);
+
+    if (sel.about) { body.appendChild(h("div", "skills-label", isCareer ? "About this role" : "About this project")); body.appendChild(h("p", "about", sel.about)); }
+
+    var have = sel.req.filter(function (k) { return hasSkill(state.me.key, k); });
+    var miss = sel.req.filter(function (k) { return !hasSkill(state.me.key, k); });
+    body.appendChild(h("div", "sec-title", "Skills you have (" + have.length + ")"));
+    var ul1 = h("ul", "req");
+    if (have.length) have.forEach(function (k) { ul1.appendChild(skillRow(k, true)); });
+    else ul1.appendChild(h("li", "empty-li", "None of the required skills are on your profile yet."));
+    body.appendChild(ul1);
+    body.appendChild(h("div", "sec-title", "Skills you are missing (" + miss.length + ")"));
+    var ul2 = h("ul", "req");
+    if (miss.length) miss.forEach(function (k) { ul2.appendChild(skillRow(k, false)); });
+    else ul2.appendChild(h("li", "empty-li", "None. You have every skill it needs."));
+    body.appendChild(ul2);
+    box.appendChild(body);
+  }
+
+  function renderSide() {
+    $("side").classList.toggle("detail-open", !!state.selected);
+    var closest = $("closest");
+    if (state.selected) closest.style.display = "none"; else { closest.style.display = ""; renderClosest(); }
+    renderDetail();
+  }
+
+  /* ============================== Controls ============================== */
+  function setMode(mode) {
+    if (mode === state.mode) return;
+    state.mode = mode; state.selected = null;
+    D.querySelectorAll("#modeSeg button").forEach(function (b) { b.setAttribute("aria-checked", b.getAttribute("data-mode") === mode ? "true" : "false"); });
+    $("footMode").textContent = mode === "projects" ? "Projects" : "Careers";
+    refreshAll();
+  }
+  function setStyle(name) {
+    D.documentElement.setAttribute("data-style", name);
+    D.querySelectorAll("[data-style-btn]").forEach(function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-style-btn") === name ? "true" : "false"); });
+  }
+  function setMe(person) { state.me = person; state.selected = null; refreshAll(); }
+  function refreshAll() { renderYou(); render(); renderSide(); renderKpis(); }
+
+  function showBanner(msg) { var b = $("banner"); b.textContent = msg || ""; b.classList.toggle("on", !!msg); }
+
+  D.querySelectorAll("#modeSeg button").forEach(function (b) { b.addEventListener("click", function () { setMode(b.getAttribute("data-mode")); }); });
+  D.querySelectorAll("[data-style-btn]").forEach(function (b) { b.addEventListener("click", function () { setStyle(b.getAttribute("data-style-btn")); }); });
+  $("refreshBtn").addEventListener("click", function () { this.disabled = true; this.textContent = "Refreshing"; try { window.parent.postMessage({ type: "ka-html-viewer-refresh" }, "*"); } catch (e) {} });
+  svg.addEventListener("click", function () { if (state.selected) select(null); });
+  D.addEventListener("keydown", function (e) { if (e.key === "Escape" && state.selected) select(null); });
+  var rt; window.addEventListener("resize", function () { clearTimeout(rt); rt = setTimeout(function () { if (!model) return; render(); applySelectionStyles(); applyCamera(false); renderSide(); }, 120); });
+
+  var hoverCard = $("hoverCard"), hoverNode = null, hoverFrom = "";
+  function hoverAllowed(from) {
+    if (from !== "pointer") return true;
+    try { return window.matchMedia("(hover: hover)").matches; } catch (e) { return true; }
+  }
+  function topMentors(miss) {
+    var count = {}, byKey = {};
+    miss.forEach(function (sk) {
+      mentorsFor(sk, state.me.key).forEach(function (p) { count[p.key] = (count[p.key] || 0) + 1; byKey[p.key] = p; });
+    });
+    return Object.keys(byKey).map(function (k) { return byKey[k]; })
+      .sort(function (a, b) { return count[b.key] - count[a.key] || (a.name < b.name ? -1 : 1); }).slice(0, 2);
+  }
+  function fillHoverCard(o) {
+    var t = o.t, s = scoreTarget(t, state.me.key);
+    var have = t.req.filter(function (k) { return hasSkill(state.me.key, k); });
+    var miss = t.req.filter(function (k) { return !hasSkill(state.me.key, k); });
+    hoverCard.textContent = "";
+    var head = h("div", "hc-head");
+    head.appendChild(h("div", "hc-title", t.title));
+    var cov = h("div", "hc-cov", coverageLabel(s) + " skills");
+    cov.appendChild(h("small", "", "· " + s.pct + "%"));
+    head.appendChild(cov); hoverCard.appendChild(head);
+    var rows = h("div", "hc-rows");
+    function chips(label, keys, cls, empty) {
+      var row = h("div", "hc-row");
+      row.appendChild(h("div", "hc-label", label + " (" + keys.length + ")"));
+      var box = h("div", "hc-chips");
+      if (!keys.length) box.appendChild(h("span", "hc-none", empty));
+      keys.forEach(function (k) { box.appendChild(h("span", "hc-chip " + cls, skillTitle(k))); });
+      row.appendChild(box); rows.appendChild(row);
+    }
+    chips("Skills you have", have, "have", "None yet");
+    chips("Skills you are missing", miss, "miss", "None");
+    hoverCard.appendChild(rows);
+    if (miss.length) {
+      var mentors = topMentors(miss);
+      var mrow = h("div", "hc-row");
+      mrow.appendChild(h("div", "hc-label", mentors.length > 1 ? "Mentors" : "Mentor"));
+      rows.appendChild(mrow);
+      var mb = h("div", "hc-mentors");
+      if (!mentors.length) mb.appendChild(h("span", "hc-none", "No one else has these skills yet."));
+      mentors.forEach(function (p, i) {
+        if (i) mb.appendChild(D.createTextNode(" · "));
+        var one = h("span", "", p.name);
+        if (p.city) one.appendChild(h("span", "m-city", ", " + p.city));
+        mb.appendChild(one);
+      });
+      mrow.appendChild(mb);
+    }
+  }
+  // Places the hover card next to the hovered node. The node's screen rectangle (getBoundingClientRect of its
+  // disc, which already includes viewBox scaling, camera zoom and page scroll) is taken relative to the stage,
+  // the positioned parent of the card. Preferred: to the right of the node, vertically centered on it.
+  // If the card would pass the right edge of the stage, flip to the left of the node; if it would pass the
+  // bottom edge, flip so the card sits above the node (its bottom edge at the node top, minus the gap).
+  // If even that does not fit, the card is kept inside the stage edge. The card stays attached to the node, with a small gap.
+  function placeHoverCard(o) {
+    var disc = o.el.querySelector("circle.disc") || o.el;
+    var sr = stage.getBoundingClientRect(), nr = disc.getBoundingClientRect();
+    var ox = sr.left + stage.clientLeft, oy = sr.top + stage.clientTop;
+    var sw = stage.clientWidth, sh = stage.clientHeight, m = 8, gap = 10;
+    var cw = hoverCard.offsetWidth, ch = hoverCard.offsetHeight;
+    var nL = nr.left - ox, nT = nr.top - oy, nR = nr.right - ox, nB = nr.bottom - oy;
+    var nCy = (nT + nB) / 2;
+    var xRight = nR + gap, xLeft = nL - gap - cw, x;
+    if (xRight + cw <= sw - m) x = xRight;
+    else if (xLeft >= m) x = xLeft;
+    else x = (sw - nR) >= nL ? xRight : xLeft;
+    x = Math.max(m, Math.min(x, sw - m - cw));
+    var y = nCy - ch / 2;
+    if (y + ch > sh - m) {
+      var yUp = nT - gap - ch;
+      y = yUp >= m ? yUp : sh - m - ch;
+    }
+    if (y < m) {
+      var yDown = nT;
+      y = yDown + ch <= sh - m ? yDown : m;
+    }
+    hoverCard.style.left = Math.round(x) + "px";
+    hoverCard.style.top = Math.round(y) + "px";
+  }
+  function showHoverCard(o, from) {
+    if (!hoverCard || !state.me || !o || !o.el) return;
+    if (!hoverAllowed(from)) return;
+    hoverNode = o; hoverFrom = from;
+    fillHoverCard(o);
+    hoverCard.classList.toggle("from-pointer", from === "pointer");
+    hoverCard.classList.add("on");
+    placeHoverCard(o);
+  }
+  function hideHoverCard(o) {
+    if (!hoverCard || (o && hoverNode !== o)) return;
+    hoverNode = null;
+    hoverCard.classList.remove("on");
+  }
+
+  /* ============================== Start ============================== */
+  function start() {
+    var manifest = readManifest(), results = window.__LD_RESULTS__ || null;
+    if (!manifest.length) { showBanner("The data manifest is missing from this page."); return; }
+    if (JSON.stringify(manifest).indexOf("{{") >= 0) { showBanner("This page still has setup placeholders. Fill in the site address and list IDs before use."); }
+    if (!results) { showBanner("Open this page in SharePoint to read the lists. Nothing is shown from local files."); $("emptyNote").classList.add("on"); $("emptyText").textContent = "Waiting for list data."; return; }
+    var raw = {}, errors = [];
+    LABELS.forEach(function (label) {
+      var item = null;
+      for (var i = 0; i < manifest.length; i++) if (manifest[i].label === label) item = manifest[i];
+      var r = item ? readList(results, item) : { rows: [], error: "Not in the manifest." };
+      raw[label] = r.rows; if (r.error) errors.push(label + ": " + r.error);
+    });
+    if (errors.length) showBanner("Some lists could not be read. " + errors.join(" "));
+    model = build(raw);
+    if (model.lastSynced) {
+      var d = new Date(model.lastSynced);
+      $("footStamp").textContent = "People Skills synced " + d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+    }
+    readPreset();
+    state.me = findPresetPerson();
+    try { console.info("[Career Dashboard] preset employee: " + (preset.name || "(none)") + (state.me ? ", matched " + state.me.name : ", not found in People Skills")); } catch (e) {}
+    if (state.me) D.title = "Career Dashboard - " + state.me.name;
+    refreshAll();
+    window.__cd = {
+      setMode: setMode, setStyle: setStyle,
+      openByTitle: function (title) { var n = null; layout.nodes.forEach(function (o) { if (o.t.title === title) n = o; }); if (n) select(n); return !!n; },
+      model: function () { return { people: model.people.length, skills: model.skills.length, projects: model.projects.length, roles: model.roles.length }; }
+    };
+  }
+  start();
+})();
+</script>
+</body>
+</html>

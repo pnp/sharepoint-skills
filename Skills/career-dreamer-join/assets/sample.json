@@ -1,0 +1,58 @@
+[
+  {
+    "name": "pnp-sharepoint-skills-career-dreamer-join",
+    "source": "pnp",
+    "title": "Career Dreamer Join",
+    "shortDescription": "Opens a Join Career Dreamer form in Copilot's interactive preview and, after the signed-in user submits and confirms in chat, adds one row for them to the Career Dreamers list.",
+    "url": "https://github.com/pnp/sharepoint-skills/tree/main/Skills/career-dreamer-join",
+    "longDescription": [
+      "Opens the Join Career Dreamer form, a single-card HTML form where the signed-in user sees their name and picks an optional goal: Grow in my role, Move to a new role or Explore.",
+      "The skill checks the Career Dreamers list first. If the signed-in user already has a row, the form says they are already part of Career Dreamer. Otherwise, after the user submits and confirms the card in chat, the skill adds one row with Title, Dreamer, Email, JoinedOn, Goal and Status.",
+      "Works with the companion create-my-career-dreamer-dashboard skill, which saves a personal live dashboard for the employee in a Career Dreamers row."
+    ],
+    "creationDateTime": "2026-12-08",
+    "updateDateTime": "2026-12-08",
+    "products": [
+      "SharePoint",
+      "Microsoft 365 Copilot"
+    ],
+    "metadata": [
+      {
+        "key": "SAMPLE-TYPE",
+        "value": "SharePoint-AI-Skill"
+      },
+      {
+        "key": "SKILL-CATEGORY",
+        "value": "HR & Recruiting"
+      }
+    ],
+    "thumbnails": [
+      {
+        "type": "image",
+        "order": 100,
+        "url": "https://github.com/pnp/sharepoint-skills/raw/main/Skills/career-dreamer-join/assets/preview.png",
+        "alt": "Join Career Dreamer form in the Copilot HTML preview with the optional goal choices"
+      },
+      {
+        "type": "image",
+        "order": 200,
+        "url": "https://github.com/pnp/sharepoint-skills/raw/main/Skills/career-dreamer-join/assets/career-dreamers-item-level-permissions.png",
+        "alt": "Career Dreamers list advanced settings with item-level permissions set to read and edit own items"
+      }
+    ],
+    "authors": [
+      {
+        "gitHubAccount": "anandragav",
+        "pictureUrl": "https://github.com/anandragav.png",
+        "name": "Anand Vijayaragavan"
+      }
+    ],
+    "references": [
+      {
+        "name": "agentskills.io specification",
+        "description": "The specification that SharePoint AI skills follow for installation and discovery.",
+        "url": "https://agentskills.io/specification"
+      }
+    ]
+  }
+]
