@@ -1,0 +1,53 @@
+[
+  {
+    "name": "pnp-sharepoint-skills-policy-conflict-finder",
+    "source": "pnp",
+    "title": "Policy Conflict Finder",
+    "shortDescription": "Reads the policies, SOPs, and handbooks in a library and finds where they contradict each other on deadlines, amounts, approvers, and requirements, quoting both sides with sources. Saves a self-contained HTML report. Strictly read-only.",
+    "url": "https://github.com/pnp/sharepoint-skills/tree/main/Skills/policy-conflict-finder",
+    "longDescription": [
+      "When one policy is updated, the related documents usually are not. Staff follow whichever document they find first, and nobody notices the contradiction until an audit or a dispute. Policy Conflict Finder reads every policy, SOP, and handbook in a SharePoint library and finds where they disagree.",
+      "It extracts the concrete rules each document states, such as numbers, amounts, deadlines, approvers, and must or may requirements, groups rules on the same topic across documents, and reports each conflict with both statements quoted exactly, both sources linked, and the newer document identified.",
+      "Conflicts are rated High, Medium, or Low severity with a one-line practical effect, and possible conflicts are listed separately. Rules with different scopes are not reported as conflicts, and the skill never decides which document is correct.",
+      "The output is a fully self-contained HTML report with no scripts and no external assets, saved to a Policy Conflict Reports folder with a timestamped filename. The skill is strictly read-only."
+    ],
+    "creationDateTime": "2026-12-01",
+    "updateDateTime": "2026-12-01",
+    "products": [
+      "SharePoint",
+      "Microsoft 365 Copilot"
+    ],
+    "metadata": [
+      {
+        "key": "SAMPLE-TYPE",
+        "value": "SharePoint-AI-Skill"
+      },
+      {
+        "key": "SKILL-CATEGORY",
+        "value": "Governance"
+      }
+    ],
+    "thumbnails": [
+      {
+        "type": "image",
+        "order": 100,
+        "url": "https://github.com/pnp/sharepoint-skills/raw/main/Skills/policy-conflict-finder/assets/preview.png",
+        "alt": "Policy Conflict Finder HTML report showing conflicts between policy documents sorted by severity, with both statements quoted side by side"
+      }
+    ],
+    "authors": [
+      {
+        "gitHubAccount": "Yadui",
+        "pictureUrl": "https://github.com/Yadui.png",
+        "name": "Abhinav Yadav"
+      }
+    ],
+    "references": [
+      {
+        "name": "agentskills.io specification",
+        "description": "The specification that SharePoint AI skills follow for installation and discovery.",
+        "url": "https://agentskills.io/specification"
+      }
+    ]
+  }
+]
