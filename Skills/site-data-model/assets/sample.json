@@ -1,0 +1,55 @@
+[
+    {
+        "name": "pnp-sharepoint-skills-site-data-model",
+        "source": "pnp",
+        "title": "Site Data Model",
+        "shortDescription": "Generates an interactive ERD of a SharePoint site's lists, libraries, custom columns, and lookup relationships.",
+        "url": "https://github.com/pnp/sharepoint-skills/tree/main/Skills/site-data-model",
+        "longDescription": [
+            "Creates a self-contained HTML snapshot of a SharePoint site's data model, including lists, libraries, custom columns, and lookup relationships. The generated ERD can be used for documentation, analysis, and planning purposes."
+        ],
+        "creationDateTime": "2026-11-30",
+        "updateDateTime": "2026-11-30",
+        "products": [
+            "SharePoint",
+            "Microsoft 365 Copilot"
+        ],
+        "metadata": [
+            {
+                "key": "SAMPLE-TYPE",
+                "value": "SharePoint-AI-Skill"
+            },
+            {
+                "key": "SKILL-CATEGORY",
+                "value": "Data Management"
+            }
+        ],
+        "thumbnails": [
+            {
+                "type": "image",
+                "order": 100,
+                "url": "https://github.com/pnp/sharepoint-skills/raw/main/Skills/site-data-model/assets/preview.png",
+                "alt": "Site Data Model Skill showing SharePoint lists and lookup relationships"
+            }
+        ],
+        "authors": [
+            {
+                "gitHubAccount": "d-gandhi",
+                "pictureUrl": "https://github.com/d-gandhi.png",
+                "name": "Dikesh Gandhi"
+            }
+        ],
+        "references": [
+            {
+                "name": "agentskills.io specification",
+                "description": "The specification that SharePoint AI skills follow for installation and discovery.",
+                "url": "https://agentskills.io/specification"
+            },
+            {
+                "name": "SharePoint List Field Schema",
+                "description": "Microsoft documentation describing SharePoint field types, custom columns, and lookup relationships.",
+                "url": "https://learn.microsoft.com/en-us/sharepoint/dev/schema/field-element-list"
+            }
+        ]
+    }
+]

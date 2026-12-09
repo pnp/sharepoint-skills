@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <title>Site data model</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <style>
+        * {
+            box-sizing: border-box
+        }
+
+        html,
+        body {
+            margin: 0;
+            height: 100%;
+            font-family: Segoe UI, Arial, sans-serif;
+            color: #201f1e;
+            background: #f3f2f1
+        }
+
+        #bar {
+            height: 48px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 0 14px;
+            background: #fff;
+            border-bottom: 1px solid #d2d0ce
+        }
+
+        #bar h1 {
+            font-size: 15px;
+            margin: 0 8px 0 0;
+            font-weight: 600;
+            white-space: nowrap
+        }
+
+        #bar input {
+            height: 30px;
+            width: 220px;
+            padding: 0 8px;
+            border: 1px solid #8a8886;
+            border-radius: 2px
+        }
+
+        #bar button {
+            height: 30px;
+            padding: 0 12px;
+            border: 1px solid #8a8886;
+            background: #fff;
+            border-radius: 2px;
+            cursor: pointer;
+            white-space: nowrap
+        }
+
+        #bar button:hover {
+            background: #f3f2f1
+        }
+
+        #bar .meta {
+            margin-left: auto;
+            font-size: 12px;
+            color: #605e5c;
+            white-space: nowrap
+        }
+
+        #wrap {
+            position: absolute;
+            top: 48px;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            overflow: hidden;
+            cursor: grab;
+            background-color: #faf9f8;
+            background-image: radial-gradient(#d2d0ce 1px, transparent 1px);
+            background-size: 20px 20px
+        }
+
+        #wrap.pan {
+            cursor: grabbing
+        }
+
+        #stage {
+            position: absolute;
+            left: 0;
+            top: 0;
+            transform-origin: 0 0
+        }
+
+        #edges {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 1px;
+            height: 1px;
+            pointer-events: none;
+            overflow: visible
+        }
+
+        .edge {
+            position: absolute;
+            left: 0;
+            top: 0
+        }
+
+        .edge i {
+            position: absolute;
+            display: block;
+            background: #605e5c
+        }
+
+        .edge i.ah {
+            background: none;
+            width: 0;
+            height: 0;
+            border: 6px solid transparent
+        }
+
+        .edge i.ah.r {
+            border-left-color: #605e5c
+        }
+
+        .edge i.ah.l {
+            border-right-color: #605e5c
+        }
+
+        .edge.hl i {
+            background: #0f6cbd
+        }
+
+        .edge.hl i.ah {
+            background: none
+        }
+
+        .edge.hl i.ah.r {
+            border-left-color: #0f6cbd
+        }
+
+        .edge.hl i.ah.l {
+            border-right-color: #0f6cbd
+        }
+
+        .edge.dim {
+            opacity: .15
+        }
+
+        .elabel {
+            position: absolute;
+            font-size: 11px;
+            color: #605e5c;
+            background: #faf9f8;
+            padding: 0 3px;
+            white-space: nowrap;
+            transform: translate(-50%, -50%)
+        }
+
+        .elabel.hl {
+            color: #0f6cbd;
+            font-weight: 600
+        }
+
+        .card {
+            position: absolute;
+            width: 240px;
+            background: #fff;
+            border: 1px solid #8a8886;
+            border-radius: 4px;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, .15);
+            font-size: 12px;
+            user-select: none
+        }
+
+        .card.dim {
+            opacity: .25
+        }
+
+        .card.sel {
+            border-color: #0f6cbd;
+            box-shadow: 0 0 0 2px #0f6cbd55
+        }
+
+        .card.match {
+            box-shadow: 0 0 0 3px #ffb900
+        }
+
+        .head {
+            padding: 7px 10px;
+            color: #fff;
+            font-weight: 600;
+            font-size: 13px;
+            border-radius: 3px 3px 0 0;
+            cursor: move;
+            display: flex;
+            justify-content: space-between;
+            gap: 6px
+        }
+
+        .head.list {
+            background: #0f6cbd
+        }
+
+        .head.library {
+            background: #107c10
+        }
+
+        .head.external {
+            background: #8a8886
+        }
+
+        .head a {
+            color: #fff;
+            text-decoration: none
+        }
+
+        .head a:hover {
+            text-decoration: underline
+        }
+
+        .head small {
+            font-weight: 400;
+            opacity: .85;
+            white-space: nowrap
+        }
+
+        .cols {
+            max-height: 220px;
+            overflow: auto
+        }
+
+        .row {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 10px;
+            border-top: 1px solid #edebe9
+        }
+
+        .row:hover {
+            background: #f3f2f1
+        }
+
+        .row .name {
+            flex: 1;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap
+        }
+
+        .row .type {
+            color: #605e5c;
+            font-size: 11px;
+            white-space: nowrap
+        }
+
+        .row.ref {
+            background: #eff6fc
+        }
+
+        .row .req {
+            color: #c50f1f;
+            font-weight: 700
+        }
+
+        .badge {
+            font-size: 10px;
+            font-weight: 700;
+            padding: 1px 4px;
+            border-radius: 2px;
+            background: #ffb900;
+            color: #201f1e
+        }
+
+        .badge.pk {
+            background: #0f6cbd;
+            color: #fff
+        }
+
+        .empty {
+            padding: 8px 10px;
+            color: #605e5c;
+            font-style: italic
+        }
+
+        #notes {
+            position: absolute;
+            right: 12px;
+            bottom: 12px;
+            max-width: 340px;
+            max-height: 40%;
+            overflow: auto;
+            background: #fff;
+            border: 1px solid #d2d0ce;
+            border-radius: 4px;
+            padding: 8px 10px;
+            font-size: 12px;
+            display: none;
+            z-index: 5
+        }
+
+        #legend {
+            position: absolute;
+            left: 12px;
+            bottom: 12px;
+            background: #fff;
+            border: 1px solid #d2d0ce;
+            border-radius: 4px;
+            padding: 6px 10px;
+            font-size: 12px;
+            z-index: 5
+        }
+
+        #legend i {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            margin: 0 4px 0 8px;
+            vertical-align: middle
+        }
+    </style>
+</head>
+
+<body>
+    <div id="bar">
+        <h1 id="title">Data model</h1>
+        <input id="q" placeholder="Search tables or columns">
+        <button id="fit">Fit</button><button id="auto">Auto layout</button>
+        <button id="unl" style="display:none"></button>
+        <button id="csv">Download CSV</button>
+        <button id="csvshow" style="display:none" title="Use if the download was blocked">Copy CSV text</button>
+        <button id="zin" title="Zoom in">+</button>
+        <button id="zout" title="Zoom out">&minus;</button>
+        <span id="status" style="font-size:12px;font-weight:600;white-space:nowrap">Loading...</span>
+        <span class="meta" id="meta"></span>
+    </div>
+    <div id="wrap">
+        <div id="stage">
+            <div id="edges"></div>
+        </div>
+    </div>
+    <div id="legend"><i style="background:#0f6cbd"></i>List<i style="background:#107c10"></i>Library<i
+            style="background:#8a8886"></i>External &nbsp;|&nbsp; <span class="badge pk">PK</span> Lookup target
+        &nbsp;<span class="badge">FK</span> Lookup column &nbsp;<span style="color:#c50f1f;font-weight:700">*</span>
+        Required</div>
+    <div id="csvbox"
+        style="display:none;position:fixed;right:12px;top:60px;width:420px;z-index:9;background:#fff;border:1px solid #c8c6c4;padding:8px;box-shadow:0 4px 16px rgba(0,0,0,.2)">
+        <b style="font-size:12px">CSV (select all, copy, paste into a .csv file)</b><textarea
+            style="width:100%;height:220px;margin-top:6px;font:11px Consolas, monospace" readonly></textarea>
+    </div>
+    <div id="notes"></div>
+    <script>
+        const MODEL = /*__MODEL__*/ null;
+
+        function setStatus(msg) {
+            const s = document.getElementById("status");
+            s.textContent = msg;
+            s.style.color = "#605e5c";
+        }
+
+        (function boot() {
+            const snap = MODEL || {
+                site: "No data", tables: [], notes: ["Model was not injected."]
+            };
+            setStatus("Snapshot " + (snap.generatedOn || ""));
+            start(snap);
+        })();
+
+        function start(M) {
+            M = M || { site: "No data", tables: [], notes: [] };
+            M.tables = Array.isArray(M.tables) ? M.tables : [];
+            const CW = 240, GAP_X = 90, GAP_Y = 50;
+            const wrap = document.getElementById("wrap"), stage = document.getElementById("stage"), layer = document.getElementById("edges");
+            let scale = 1, tx = 0, ty = 0, selected = null;
+            const pos = {}, cards = {}, edges = [];
+
+            const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({
+                "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"
+            })[c]);
+            const safeUrl = u => /^https?:\/\/.+$/.test(u || "") ? u : "";
+            document.title = (M.site || "Site") + " - data model";
+            document.getElementById("title").textContent = (M.site || "Site") + " - data model";
+
+            // Placeholder cards for lookup targets that are not in the model.
+            // offSite = the lookup column was marked external (list on another site);
+            // otherwise the target is on this site but excluded (hidden/system list).
+            const ids = new Set(M.tables.map(t => t.id));
+            const tables = M.tables.slice();
+            const placeholders = {};
+            M.tables.forEach(t => (t.columns || []).forEach(c => {
+                if (!c.lookupTo || (ids.has(c.lookupTo) && !placeholders[c.lookupTo])) return;
+                if (!placeholders[c.lookupTo]) {
+                    ids.add(c.lookupTo);
+                    placeholders[c.lookupTo] = { id: c.lookupTo, title: c.lookupTo, kind: "external", columns: [], offSite: false };
+                    tables.push(placeholders[c.lookupTo]);
+                }
+                if (c.external) placeholders[c.lookupTo].offSite = true;
+            }));
+
+            // Show the parent column a lookup points to (ID, Title...) even when it is built in
+            const byId = {};
+            tables.forEach(t => {
+                byId[t.id] = t;
+                t.columns = (t.columns || []).slice();
+            });
+            // Collect lookups first: inserting into a columns array while iterating it
+            // (self-lookups) would make forEach skip the last lookup of that table.
+            const lookups = [];
+            tables.forEach(t => t.columns.forEach(c => { if (c.lookupTo) lookups.push(c); }));
+            lookups.forEach(c => {
+                const tg = byId[c.lookupTo];
+                if (!tg) return;
+                const f = c.lookupField || "Title";
+                const hit = tg.columns.find(x => x.name === f || x.internalName === f);
+                if (hit) hit.ref = true;
+                else tg.columns.unshift({ name: f, internalName: f, type: f === "ID" ? "ID" : "Built-in", ref: true });
+            });
+
+            const rank = c => c.ref ? 0 : c.lookupTo ? 1 : 2;
+            tables.forEach(t => {
+                t.columns = t.columns.map((c, i) => ({ c, i })).sort((a, b) => rank(a.c) - rank(b.c) || a.i - b.i).map(x => x.c);
+            });
+
+            const subtitle = t => {
+                if (t.kind === "external") return t.offSite ? "other site" : "not in model";
+                return t.itemCount != null && t.itemCount !== "" ? esc(t.itemCount) + " items" : esc(t.kind || "list");
+            };
+            const rowHtml = c => '<div class="row' + (c.ref ? " ref" : "") + '" data-col="' + esc(c.name) + '" data-int="' + esc(c.internalName || c.name) + '">'
+                + (c.ref ? '<span class="badge pk">PK</span>' : "")
+                + (c.lookupTo ? '<span class="badge">FK</span>' : "")
+                + '<span class="name" title="' + esc(c.name) + '">' + esc(c.name) + "</span>"
+                + (c.required ? '<span class="req" title="Required">*</span>' : "")
+                + '<span class="type">' + esc(c.type) + (c.multi ? " (multi)" : "") + "</span></div>";
+
+            tables.forEach(t => {
+                const el = document.createElement("div");
+                el.className = "card";
+                const cols = t.columns;
+                const link = safeUrl(t.url);
+                const title = link ? '<a href="' + esc(link) + '" target="_blank" rel="noopener">' + esc(t.title) + "</a>" : esc(t.title);
+                el.innerHTML = '<div class="head ' + esc(t.kind || "list") + '"><span>' + title + "</span><small>" + subtitle(t) + "</small></div>"
+                    + '<div class="cols">' + (cols.length ? cols.map(rowHtml).join("")
+                        : '<div class="empty">' + (t.kind === "external" ? (t.offSite ? "Not on this site" : "Hidden or system list") : "No custom columns") + "</div>") + "</div>";
+                stage.appendChild(el);
+                cards[t.id] = el;
+                makeDraggable(el, t.id);
+                el.querySelector(".cols").addEventListener("scroll", () => draw());
+                el.addEventListener("click", e => {
+                    e.stopPropagation();
+                    select(t.id);
+                });
+            });
+
+            tables.forEach(t => t.columns.forEach(c => {
+                if (c.lookupTo && cards[c.lookupTo]) edges.push({ from: t.id, to: c.lookupTo, col: c.name, tcol: c.lookupField || "Title", multi: !!c.multi, path: mk("edge"), label: mk("elabel") });
+            }));
+
+            // Edges are plain HTML divs (no SVG / canvas) so restricted viewers still show them.
+            function mk(cls) {
+                const e = document.createElement("div");
+                e.className = cls; layer.appendChild(e); return e;
+            }
+
+            function seg(g, x, y, w, h) {
+                const s = document.createElement("i");
+                s.style.cssText = "left:" + x + "px;top:" + y + "px;width:" + w + "px;height:" + h + "px";
+                g.appendChild(s);
+            }
+
+            function hline(g, x1, x2, y) {
+                seg(g, Math.min(x1, x2), y - 1, Math.abs(x2 - x1) || 2, 2);
+            }
+
+            function vline(g, x, y1, y2) {
+                seg(g, x - 1, Math.min(y1, y2), 2, Math.abs(y2 - y1) || 2);
+            }
+
+            function arrow(g, x, y, right) {
+                const s = document.createElement("i");
+                s.className = "ah " + (right ? "r" : "l");
+                s.style.left = (right ? x - 12 : x) + "px";
+                s.style.top = (y - 6) + "px";
+                g.appendChild(s);
+            }
+
+            const linkedIds = new Set();
+            edges.forEach(e => { linkedIds.add(e.from); linkedIds.add(e.to); });
+            let showAll = false;
+            const unlinkedCount = tables.filter(t => !linkedIds.has(t.id)).length;
+            const visibleTables = () => tables.filter(t => showAll || linkedIds.has(t.id));
+
+            function applyVisibility() {
+                tables.forEach(t => {
+                    cards[t.id].style.display = (showAll || linkedIds.has(t.id)) ? "" : "none";
+                });
+            }
+
+            const tgl = document.getElementById("unl");
+            if (unlinkedCount) {
+                tgl.style.display = "";
+                const lab = () => {
+                    tgl.textContent = (showAll ? "Hide" : "Show") + " unlinked (" + unlinkedCount + ")";
+                };
+                lab();
+                tgl.onclick = () => {
+                    showAll = !showAll;
+                    lab(); autoLayout();
+                };
+            }
+
+            // Auto layout: related tables first (parents before children), then unrelated ones,
+            // wrapped into a grid that fills the screen width.
+            function autoLayout() {
+                applyVisibility();
+                const vis = visibleTables();
+                const visIds = new Set(vis.map(t => t.id));
+                const byName = (a, b) => String(a.title).localeCompare(String(b.title));
+                const seen = new Set(), order = [];
+                const visit = t => {
+                    if (!t || seen.has(t.id)) return;
+                    seen.add(t.id); order.push(t);
+                    edges.filter(e => e.to === t.id && e.from !== t.id && visIds.has(e.from))
+                        .map(e => byId[e.from]).sort(byName).forEach(visit);
+                };
+                // Roots: linked tables that do not look up to any other table
+                vis.filter(t => linkedIds.has(t.id) && !edges.some(e => e.from === t.id && e.to !== t.id)).sort(byName).forEach(visit);
+                // Anything left in a cycle
+                vis.filter(t => linkedIds.has(t.id)).sort(byName).forEach(visit);
+                vis.filter(t => !linkedIds.has(t.id)).sort(byName).forEach(t => order.push(t));
+
+                const W = wrap.getBoundingClientRect().width || 1200;
+                const n = Math.max(1, Math.floor((W / 0.8 - 60) / (CW + GAP_X)));
+                let y = 30;
+                for (let i = 0; i < order.length; i += n) {
+                    const row = order.slice(i, i + n);
+                    let h = 0;
+                    row.forEach((t, j) => {
+                        pos[t.id] = { x: 30 + j * (CW + GAP_X), y };
+                        h = Math.max(h, cards[t.id].offsetHeight || 120);
+                    });
+                    y += h + GAP_Y;
+                }
+                draw(); fit();
+            }
+
+            function place(id) {
+                const p = pos[id];
+                cards[id].style.left = p.x + "px";
+                cards[id].style.top = p.y + "px";
+            }
+
+            function anchor(id, otherId, col) {
+                const p = pos[id], o = pos[otherId], el = cards[id], h = el.offsetHeight;
+                const right = (o.x + CW / 2) > (p.x + CW / 2);
+                let y = p.y + 17;
+                if (col) {
+                    const r = [...el.querySelectorAll(".row")].find(x => x.dataset.col === col || x.dataset.int === col);
+                    if (r) {
+                        const sc = r.parentNode.scrollTop || 0;
+                        y = p.y + Math.min(Math.max(r.offsetTop - sc + r.offsetHeight / 2, 34), h - 6);
+                    }
+                }
+                return { x: right ? p.x + CW : p.x, y, dir: right ? 1 : -1 };
+            }
+
+            function draw() {
+                tables.forEach(t => {
+                    if (pos[t.id]) place(t.id);
+                });
+
+                edges.forEach(e => {
+                    e.path.textContent = "";
+                    if (!pos[e.from] || !pos[e.to]) return;
+                    if (e.from === e.to) {
+                        // Self-reference: small loop on the right edge
+                        const p = pos[e.from], y = p.y + 30, x = p.x + CW;
+                        hline(e.path, x, x + 40, y); vline(e.path, x + 40, y, y + 24); hline(e.path, x + 40, x, y + 24);
+                        arrow(e.path, x, y + 24, false);
+                        e.label.style.left = (x + 40) + "px"; e.label.style.top = (y + 12) + "px";
+                    } else {
+                        const a = anchor(e.from, e.to, e.col), b = anchor(e.to, e.from, e.tcol);
+                        let mx = (a.x + b.x) / 2;
+                        if (a.dir === b.dir) mx = a.dir > 0 ? Math.max(a.x, b.x) + 30 : Math.min(a.x, b.x) - 30;
+                        hline(e.path, a.x, mx, a.y); vline(e.path, mx, a.y, b.y); hline(e.path, mx, b.x, b.y);
+                        arrow(e.path, b.x, b.y, b.dir < 0);
+                        e.label.style.left = mx + "px"; e.label.style.top = ((a.y + b.y) / 2) + "px";
+                    }
+                    e.label.textContent = e.col + (e.multi ? " N:N" : " N:1");
+                });
+            }
+
+            function select(id) {
+                selected = id;
+                const rel = new Set([id]);
+                edges.forEach(e => {
+                    if (e.from === id || e.to === id) {
+                        rel.add(e.from);
+                        rel.add(e.to);
+                    }
+                });
+                tables.forEach(t => {
+                    cards[t.id].classList.toggle("sel", t.id === id);
+                    cards[t.id].classList.toggle("dim", !!id && !rel.has(t.id));
+                });
+                edges.forEach(e => {
+                    const on = !!id && (e.from === id || e.to === id);
+                    e.path.classList.toggle("hl", on);
+                    e.label.classList.toggle("hl", on);
+                    e.path.classList.toggle("dim", !!id && !on);
+                    e.label.style.opacity = id && !on ? .15 : 1;
+                });
+            }
+            wrap.addEventListener("click", () => select(null));
+
+            function makeDraggable(el, id) {
+                el.querySelector(".head").addEventListener("mousedown", ev => {
+                    if (ev.target.tagName === "A" || !pos[id]) return;
+                    ev.stopPropagation(); ev.preventDefault();
+                    const sx = ev.clientX, sy = ev.clientY, ox = pos[id].x, oy = pos[id].y;
+                    const mv = e => {
+                        pos[id].x = ox + (e.clientX - sx) / scale;
+                        pos[id].y = oy + (e.clientY - sy) / scale;
+                        draw();
+                    };
+                    const up = () => {
+                        removeEventListener("mousemove", mv);
+                        removeEventListener("mouseup", up);
+                    };
+                    addEventListener("mousemove", mv);
+                    addEventListener("mouseup", up);
+                });
+            }
+
+            function apply() { stage.style.transform = "translate(" + tx + "px," + ty + "px) scale(" + scale + ")"; }
+
+            wrap.addEventListener("mousedown", ev => {
+                if (ev.target.closest(".card")) return;
+                wrap.classList.add("pan");
+                const sx = ev.clientX, sy = ev.clientY, ox = tx, oy = ty;
+                const mv = e => {
+                    tx = ox + e.clientX - sx;
+                    ty = oy + e.clientY - sy;
+                    apply();
+                };
+                const up = () => {
+                    wrap.classList.remove("pan");
+                    removeEventListener("mousemove", mv);
+                    removeEventListener("mouseup", up);
+                };
+                addEventListener("mousemove", mv);
+                addEventListener("mouseup", up);
+            });
+
+            function zoom(f, cx, cy) {
+                const r = wrap.getBoundingClientRect();
+                cx = cx == null ? r.width / 2 : cx - r.left;
+                cy = cy == null ? r.height / 2 : cy - r.top;
+                const ns = Math.min(2, Math.max(.15, scale * f));
+                tx = cx - (cx - tx) * ns / scale;
+                ty = cy - (cy - ty) * ns / scale;
+                scale = ns;
+                apply();
+            }
+
+            wrap.addEventListener("wheel", e => {
+                e.preventDefault();
+                zoom(e.deltaY < 0 ? 1.1 : 1 / 1.1, e.clientX, e.clientY);
+            }, { passive: false });
+
+            document.getElementById("zin").onclick = () => zoom(1.2);
+            document.getElementById("zout").onclick = () => zoom(1 / 1.2);
+
+            function fit() {
+                const vis = visibleTables().filter(t => pos[t.id]);
+                if (!vis.length) return;
+                let x1 = 1e9, y1 = 1e9, x2 = -1e9, y2 = -1e9;
+                vis.forEach(t => {
+                    const p = pos[t.id], h = cards[t.id].offsetHeight;
+                    x1 = Math.min(x1, p.x); y1 = Math.min(y1, p.y);
+                    x2 = Math.max(x2, p.x + CW); y2 = Math.max(y2, p.y + h);
+                });
+                const r = wrap.getBoundingClientRect();
+                scale = Math.max(.15, Math.min(1, (r.width - 40) / (x2 - x1), (r.height - 40) / (y2 - y1)));
+                tx = (r.width - (x2 - x1) * scale) / 2 - x1 * scale;
+                ty = 20 - y1 * scale;
+                apply();
+            }
+            document.getElementById("fit").onclick = fit;
+            document.getElementById("auto").onclick = autoLayout;
+
+            // CSV export: one row per column of every table (including hidden unlinked ones).
+            document.getElementById("csv").onclick = () => {
+                const q = v => '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"';
+                const rows = [["Table", "Kind", "Column", "Data type", "Required", "Key", "Related table", "Related column", "Relationship"]];
+                tables.forEach(t => t.columns.forEach(c => {
+                    const tg = c.lookupTo && byId[c.lookupTo];
+                    rows.push([t.title, t.kind || "list", c.name, c.type || "", c.required ? "Yes" : "",
+                        c.lookupTo ? "FK" : c.ref ? "PK" : "", tg ? tg.title : (c.lookupTo || ""),
+                        c.lookupTo ? (c.lookupField || "Title") : "", c.lookupTo ? (c.multi ? "N:N" : "N:1") : ""]);
+                }));
+                const csv = "﻿" + rows.map(r => r.map(q).join(",")).join("\r\n");
+                try {
+                    const a = document.createElement("a");
+                    const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+                    a.href = url;
+                    a.download = ((M.site || "site") + "-data-model.csv").replace(/[^\w.-]+/g, "-");
+                    document.body.appendChild(a); a.click(); a.remove();
+                    setTimeout(() => URL.revokeObjectURL(url), 4000);
+                } catch (err) {
+                    /* fall through to the copy box */
+                }
+                // Fallback for viewers that block downloads: keep the text ready to copy
+                const box = document.getElementById("csvbox");
+                box.querySelector("textarea").value = csv;
+                box.dataset.ready = "1";
+                document.getElementById("csvshow").style.display = "";
+            };
+            document.getElementById("csvshow").onclick = () => {
+                const box = document.getElementById("csvbox");
+                box.style.display = box.style.display === "none" ? "block" : "none";
+                if (box.style.display === "block") box.querySelector("textarea").select();
+            };
+
+            document.getElementById("q").addEventListener("input", e => {
+                const q = e.target.value.trim().toLowerCase();
+                tables.forEach(t => {
+                    const hit = q && ((t.title || "").toLowerCase().includes(q) || t.columns.some(c => (c.name || "").toLowerCase().includes(q)));
+                    cards[t.id].classList.toggle("match", !!hit);
+                });
+            });
+
+            document.getElementById("meta").textContent = tables.filter(t => t.kind !== "external" && linkedIds.has(t.id)).length + " linked tables"
+                + (unlinkedCount ? " (+" + unlinkedCount + " unlinked)" : "") + " | " + edges.length + " relationships"
+                + (M.generatedOn ? " | snapshot " + M.generatedOn : "");
+
+            if (M.notes && M.notes.length) {
+                const n = document.getElementById("notes");
+                n.style.display = "block";
+                n.innerHTML = "<b>Notes:</b><ul style='margin:4px 0 0 16px;padding:0'>" + M.notes.map(x => "<li>" + esc(x) + "</li>").join("") + "</ul>";
+            }
+
+            autoLayout();
+            addEventListener("resize", fit);
+        }
+    </script>
+</body>
+
+</html>
