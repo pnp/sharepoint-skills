@@ -1,7 +1,7 @@
 [
   {
-    "name": "project-handover-brief",
-    "source": "https://github.com/pnp/sharepoint-skills",
+    "name": "pnp-sharepoint-skills-project-handover-brief",
+    "source": "pnp",
     "title": "Project Handover Brief",
     "shortDescription": "Generate a comprehensive, evidence-based project handover brief from SharePoint project documents and records.",
     "url": "https://github.com/pnp/sharepoint-skills/tree/main/Skills/project-handover-brief",
@@ -12,19 +12,19 @@
       "Provides actionable priorities for the incoming Project Manager's first 30 days.",
       "Operates in read-only mode and returns the handover brief directly in chat."
     ],
-    "creationDateTime": "2026-12-10",
-    "updateDateTime": "2026-12-10",
+    "creationDateTime": "2026-12-09",
+    "updateDateTime": "2026-12-09",
     "products": [
       "SharePoint",
       "Microsoft 365 Copilot"
     ],
     "metadata": [
       {
-        "name": "SAMPLE-TYPE",
+        "key": "SAMPLE-TYPE",
         "value": "SharePoint-AI-Skill"
       },
       {
-        "name": "SKILL-CATEGORY",
+        "key": "SKILL-CATEGORY",
         "value": "Project Management"
       }
     ],
