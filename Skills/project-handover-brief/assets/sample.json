@@ -44,7 +44,11 @@
       }
     ],
     "references": [
-      "https://agentskills.io/specification"
+         {
+        "name": "agentskills.io specification",
+        "description": "The specification that SharePoint AI skills follow for installation and discovery.",
+        "url": "https://agentskills.io/specification"
+      }
     ]
   }
 ]
