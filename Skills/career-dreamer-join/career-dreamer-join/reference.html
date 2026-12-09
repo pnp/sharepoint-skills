@@ -65,10 +65,14 @@
   (function (W, D) {
     "use strict";
     var root = D.getElementById("cd-root");
-    var state = { goal: "", sent: false, busy: false };
+    var state = { goal: "", sent: false, busy: false, typedName: "" };
 
     function data() { return W.JOIN_DATA || {}; }
     function me() { var m = data().me || {}; return { name: String(m.name || ""), upn: String(m.upn || "") }; }
+    // The name comes from the signed-in user. If it could not be resolved, the user types it.
+    function resolvedName() { return clean(me().name, 120); }
+    function nameIsEditable() { return !resolvedName(); }
+    function userName() { return resolvedName() || clean(state.typedName, 120); }
     function existing() { var e = data().existing; return e && typeof e === "object" ? e : null; }
     function goals() {
       var g = data().goals;
@@ -100,12 +104,12 @@
     }
 
     function payload() {
-      var m = me();
-      return { items: [{ Title: clean(m.name, 120), Dreamer: clean(m.name, 120), Email: clean(m.upn, 200), JoinedOn: todayIso(), Goal: state.goal, Status: "Active" }] };
+      var m = me(), n = userName();
+      return { items: [{ Title: n, Dreamer: n, Email: clean(m.upn, 200), JoinedOn: todayIso(), Goal: state.goal, Status: "Active" }] };
     }
 
     function submitJoin() {
-      if (existing() || state.sent || state.busy || !clean(me().name)) return;
+      if (existing() || state.sent || state.busy || !userName()) return;
       var form = D.getElementById("cd-join-submit");
       if (!form || !form.requestSubmit) { state.sent = true; draw(); return; }
       form.textContent = "";
@@ -132,12 +136,19 @@
     }
 
     function drawForm() {
-      var m = me();
       var form = h("div", { c: "card", id: "cd-join-card" });
       var kids = head("Join to get your own Career Dreamer dashboard: projects and roles matched to your skills in People Skills.");
       kids.push(h("label", { c: "field-label", "for": "cd-name", t: "Your name" }));
-      var name = h("input", { c: "name-field", id: "cd-name", type: "text", readonly: "readonly", "aria-readonly": "true" });
-      name.value = m.name;
+      var editable = nameIsEditable();
+      var name = h("input", { c: "name-field", id: "cd-name", type: "text", maxlength: "120", autocomplete: "name" });
+      if (editable) {
+        name.value = state.typedName;
+        name.setAttribute("placeholder", "Type your name");
+      } else {
+        name.value = resolvedName();
+        name.setAttribute("readonly", "readonly");
+        name.setAttribute("aria-readonly", "true");
+      }
       kids.push(name);
       kids.push(h("div", { c: "field-label", id: "cd-goal-label" }, ["Goal ", h("span", { c: "opt", t: "(optional)" })]));
       var box = h("div", { c: "choices", role: "radiogroup", "aria-labelledby": "cd-goal-label" });
@@ -155,7 +166,14 @@
         kids.push(clear);
       }
       var btn = h("button", { c: "btn-primary", type: "submit", t: "Join" });
-      if (!clean(m.name)) btn.setAttribute("disabled", "disabled");
+      function syncJoinButton() {
+        if (userName()) btn.removeAttribute("disabled"); else btn.setAttribute("disabled", "disabled");
+      }
+      syncJoinButton();
+      if (editable) {
+        // Update the button in place so typing does not redraw the form and lose focus.
+        name.addEventListener("input", function () { state.typedName = name.value; syncJoinButton(); });
+      }
       kids.push(h("div", { c: "card-actions" }, [btn]));
       kids.forEach(function (k) { form.appendChild(k); });
       btn.addEventListener("click", submitJoin);

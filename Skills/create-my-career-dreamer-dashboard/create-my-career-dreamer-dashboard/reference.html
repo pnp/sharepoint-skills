@@ -6,7 +6,7 @@
 <title>Career Dreamer</title>
 <!--
   Career Dashboard for one employee: a saved HTML dashboard for SharePoint, written by the
-  create-my-career-dreamer-dashboard site skill into the Career Dashboards document library. It reads six lists
+  create-my-career-dreamer-dashboard site skill into the signed-in user's own OneDrive. It reads six lists
   live through the LiveData manifest below (the same way People Skills Globe reads its list), so every time it
   opens it shows the current projects, roles and skills. It has no fetch, no CDN, no remote fonts, no storage,
   and no external libraries. All list values are rendered with textContent.
@@ -738,7 +738,7 @@ svg.narrow .ring-label{font-size:9.5px}
       var sub = state.mode === "careers" ? (cur ? "Your current role" : o.t.dept) : "";
       var ly = sub ? o.y - 2 : o.y + 4;
       var nameEl = se("text", { "class": "name", x: lx, y: ly, "text-anchor": anchor }, o.t.title);
-      if (layout.narrow || (wrapSet && wrapSet[o.t.title])) wrapName(nameEl, o.t.title);
+      if (layout.narrow || (wrapSet && wrapSet[o.t.title])) wrapName(nameEl, o.t.title, !!(wrapSet && wrapSet[o.t.title]));
       g.appendChild(nameEl);
       if (sub) g.appendChild(se("text", { "class": "dept" + (cur ? " cur" : ""), x: lx, y: ly + 15, "text-anchor": anchor }, sub));
       g.addEventListener("click", function (e) { e.stopPropagation(); select(o); });
@@ -751,6 +751,20 @@ svg.narrow .ring-label{font-size:9.5px}
     });
 
     avoidLabelClashes();
+    // A label that ended up as close to another match bubble as to its own reads as belonging to
+    // the neighbor. Wrap such a label onto two lines, which makes it shorter and lets it sit
+    // beside its own bubble, and lay out again.
+    if (!layout.narrow) {
+      var mis = misassociatedNodes();
+      if (mis.length) {
+        if (!wrapSet) wrapSet = {};
+        var wrappedMis = false;
+        mis.forEach(function (o) {
+          if (!wrapSet[o.t.title] && String(o.t.title).split(/\s+/).filter(function (w) { return w.length; }).length > 1) { wrapSet[o.t.title] = true; wrappedMis = true; }
+        });
+        if (wrappedMis) { render(true); return; }
+      }
+    }
     // If labels still overlap on a wide map, wrap the long names involved onto two lines and lay out again.
     if (!layout.narrow) {
       var bad = clashingNodes();
@@ -788,9 +802,9 @@ svg.narrow .ring-label{font-size:9.5px}
     { name: "above", ux: 0, uy: -1, anchor: "middle" }, { name: "below", ux: 0, uy: 1, anchor: "middle" }
   ];
   // On a narrow map, long names wrap onto two balanced lines so labels take less width.
-  function wrapName(el, title) {
-    var words = String(title).split(" ").filter(function (w) { return w.length; });
-    if (title.length <= 16 || words.length < 2) return;
+  function wrapName(el, title, force) {
+    var words = String(title).split(/\s+/).filter(function (w) { return w.length; });
+    if ((!force && title.length <= 16) || words.length < 2) return;
     var best = 1, bestDiff = Infinity;
     for (var i = 1; i < words.length; i++) {
       var a = words.slice(0, i).join(" ").length, b = words.slice(i).join(" ").length;
@@ -952,6 +966,26 @@ svg.narrow .ring-label{font-size:9.5px}
         });
       });
       if (hit) out.push(o);
+    });
+    return out;
+  }
+  // Distance from a node's label (all its lines) to the edge of a match bubble.
+  function labelBubbleGap(o, n) {
+    var best = Infinity;
+    labelRects(o).forEach(function (b) { best = Math.min(best, rectDist(b, n.x, n.y) - n.nr); });
+    return best;
+  }
+  // Nodes whose label is not clearly closer to their own match bubble than to another bubble.
+  var LABEL_OWN_MARGIN = 6;
+  function misassociatedNodes() {
+    var out = [];
+    layout.nodes.forEach(function (o) {
+      if (!labelRects(o).length) return;
+      var own = labelBubbleGap(o, o);
+      for (var i = 0; i < layout.nodes.length; i++) {
+        var n = layout.nodes[i];
+        if (n !== o && labelBubbleGap(o, n) < own + LABEL_OWN_MARGIN) { out.push(o); return; }
+      }
     });
     return out;
   }

@@ -1,10 +1,10 @@
 ---
 name: create-my-career-dreamer-dashboard
-description: "Saves a live Career Dreamer dashboard HTML file for one employee into the Career Dashboards document library. The employee comes only from the selected row of the Career Dreamers list (Dreamer, Email, Title). Use when a Quick Steps column on the Career Dreamers list runs this skill for the selected row, for example with the prompt Run the create-my-career-dreamer-dashboard for this employee, when the user says create my Career Dreamer dashboard for this employee, or runs /create-my-career-dreamer-dashboard. The saved file reads People Skills, Skills, Projects, ProjectSkills, Job Roles and RoleSkills live every time it opens. It is a saved file, not a chat preview."
+description: "Saves a live Career Dreamer dashboard HTML file for one employee into the signed-in user's own OneDrive (folder Career Dreamer). The employee comes only from the selected row of the Career Dreamers list (Dreamer, Email, Title). Use when a Quick Steps column on the Career Dreamers list runs this skill for the selected row, for example with the prompt Run the create-my-career-dreamer-dashboard for this employee, when the user says create my Career Dreamer dashboard for this employee, or runs /create-my-career-dreamer-dashboard. The saved file reads People Skills, Skills, Projects, ProjectSkills, Job Roles and RoleSkills live every time it opens. It is a saved file, not a chat preview."
 ---
 # Create my Career Dreamer Dashboard
 
-Saves one live dashboard file for the employee in the selected Career Dreamers row, into the **Career Dashboards** document library on the current site. The file name is `Career Dashboard - <Employee Name>.html`.
+Saves one live dashboard file for the employee in the selected Career Dreamers row, into the signed-in user's own OneDrive, in a folder named **Career Dreamer**. The file name is `Career Dashboard - <Employee Name>.html`.
 
 The file is live: each time it opens, it reads the lists fresh through the LiveData manifest in its head. Copilot does not put any list data into the file. The only things Copilot writes into the file are the employee preset and the site address and list IDs that replace the manifest placeholders.
 
@@ -18,9 +18,9 @@ Never create, update or delete any list item. Never claim a file was saved unles
 4. The employee name is the Dreamer display name. If Dreamer is empty, use Title. The employee email is Email. If both the name and the email are empty, say the row has no employee and stop.
 5. If Status is `Paused`, say that this Career Dreamer is paused and stop. If Status is empty, treat it as Active.
 
-## 2. Check the library
+## 2. Save location
 
-Check that the document library **Career Dashboards** exists on the current site. If it does not exist, tell the user that the Career Dashboards library is missing and that it needs to be created first, then stop. Do not create a library, and do not save the file anywhere else.
+The dashboard is saved only in the signed-in user's own OneDrive, in the **Career Dreamer** folder (see section 5). Never save it to a SharePoint site library.
 
 ## 3. Resolve the six lists on the current site
 
@@ -71,19 +71,24 @@ The LiveData manifest in `reference.html` ships with setup placeholders instead 
 
 ## 5. Save the file
 
-1. Save the file to the **Career Dashboards** library with the name `Career Dashboard - <Employee Name>.html`.
-2. If a file with that name already exists in the library, try to replace it. Never create a second copy with a suffix such as `(1)`. If the save fails with an edit conflict, tell the user to delete the old file from Career Dashboards and run the skill again.
-3. If the save fails, retry once with the same full HTML. After 2 failed tries, report the error and stop. Do not say it was saved.
+1. Save the file to the signed-in user's own OneDrive, in a folder named **Career Dreamer**, with the name `Career Dashboard - <Employee Name>.html`. Do not save it to any SharePoint site library. Only run this for the signed-in user's own row; if the selected row belongs to someone else, stop and say each employee creates their own dashboard.
+2. If the **Career Dreamer** folder does not exist yet, for example in a OneDrive that has never been used, create the folder first, then save the file. A save into a missing folder can fail with "Couldn't create file".
+3. If a file with that name already exists in that folder, replace it. A rerun replaces the same file. Never create a second copy with a suffix such as `(1)`. If the save fails with an edit conflict, tell the user to delete the old file from the Career Dreamer folder in their OneDrive and run the skill again.
+4. If the save fails, retry once with the same full HTML. After 2 failed tries, report the error and stop. Do not say it was saved.
+5. Leave the file's sharing as Private. Do not share the dashboard file with anyone.
+6. Before you report success, check the URL of the saved file. It must be in the signed-in user's own OneDrive, under `/personal/<their UPN path>/` (their sign-in address with "@" and "." replaced by "_"). If the URL is in another user's OneDrive or on a SharePoint site, do not say it was created. Report the mismatch instead, and give the location where the file was saved.
 
 ## 6. Reply
 
-After the save tool confirms the save, reply with:
+After the save tool confirms the save, and the check in section 5 step 6 shows the file is in the signed-in user's own OneDrive, reply with:
 - the employee name
 - a link to the saved file
 - one line saying the dashboard reads the lists live, so new projects, roles and updated skills show up the next time it opens
 
 If the tool did not confirm the save, say it was not saved and give the error.
 
+If the employee has no skills in the People Skills list, the dashboard shows an empty state, "No skills found on this person's People Skills profile yet.", and 0 of N for each project and role. That is a valid result. Do not treat it as an error, and do not rerun the save because of it.
+
 ## Hardening
 
-Read lists only; never write to any list. The only file this skill writes is the one dashboard file in Career Dashboards. Sanitize names before putting them in the preset JSON (plain text, no quotes inside). Do not request extra permissions. Do not echo list URLs. Do not open the HTML as a chat preview.
+Read lists only; never write to any list. The only file this skill writes is the one dashboard file in the signed-in user's own OneDrive, plus the Career Dreamer folder if it is missing. Sanitize names before putting them in the preset JSON (plain text, no quotes inside). Do not request extra permissions. Do not echo list URLs. Do not open the HTML as a chat preview.

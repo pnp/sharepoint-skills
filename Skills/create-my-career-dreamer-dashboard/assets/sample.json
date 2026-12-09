@@ -6,7 +6,7 @@
     "shortDescription": "Saves a personal, live Career Dreamer dashboard for the employee in a selected Career Dreamers row, showing projects and career roles on rings by skill match, with gaps and suggested mentors.",
     "url": "https://github.com/pnp/sharepoint-skills/tree/main/Skills/create-my-career-dreamer-dashboard",
     "longDescription": [
-      "Saves one live dashboard file per employee into the Career Dashboards document library. The employee comes from the selected row of the Career Dreamers list, for example the row whose Create my Career Dashboard Quick Step button was clicked.",
+      "Saves one live dashboard file per employee into the Career Dreamer folder in the signed-in user's own OneDrive. The employee comes from the selected row of the Career Dreamers list, for example the row whose Create my Career Dashboard Quick Step button was clicked.",
       "The saved file reads six lists live every time it opens: People Skills, Skills, Projects, ProjectSkills, Job Roles and RoleSkills. The dashboard template ships with setup placeholders instead of a site address and list IDs, and the skill finds the six lists by name on the current site and fills in the placeholders.",
       "The employee is in the center, and projects and career roles sit on rings around them, closer when their skills cover more of what is needed. A hover card and detail panel show the skills the employee has, the skills they are missing, and colleagues who have a missing skill. Works with the companion career-dreamer-join skill, which adds employees to the Career Dreamers list."
     ],
@@ -98,6 +98,12 @@
         "order": 1200,
         "url": "https://github.com/pnp/sharepoint-skills/raw/main/Skills/create-my-career-dreamer-dashboard/assets/career-dreamers-item-level-permissions.png",
         "alt": "Career Dreamers list advanced settings with item-level permissions set to read and edit own items"
+      },
+      {
+        "type": "image",
+        "order": 1300,
+        "url": "https://github.com/pnp/sharepoint-skills/raw/main/Skills/create-my-career-dreamer-dashboard/assets/share-linked-content-card.png",
+        "alt": "Share linked content card in Copilot listing the six lists the dashboard reads, with Continue and Cancel"
       }
     ],
     "authors": [

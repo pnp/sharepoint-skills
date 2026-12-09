@@ -1,6 +1,6 @@
 # Create my Career Dreamer Dashboard
 
-Saves a personal, live Career Dreamer dashboard for one employee as an HTML file in the Career Dashboards document library. The employee is the person in the selected row of the Career Dreamers list, for example the row whose Quick Step button was clicked. The saved file reads six SharePoint lists live every time it opens: People Skills, Skills, Projects, ProjectSkills, Job Roles and RoleSkills. The employee is in the center, and projects and career roles sit on rings around them. The closer a node is, the more of its required skills the employee has.
+Saves a personal, live Career Dreamer dashboard for one employee as an HTML file in the **Career Dreamer** folder in the signed-in user's own OneDrive. The employee is the person in the selected row of the Career Dreamers list, for example the row whose Quick Step button was clicked. The saved file reads six SharePoint lists live every time it opens: People Skills, Skills, Projects, ProjectSkills, Job Roles and RoleSkills. The employee is in the center, and projects and career roles sit on rings around them. The closer a node is, the more of its required skills the employee has.
 
 ![preview](./assets/preview.png)
 
@@ -8,7 +8,7 @@ Career Dreamer is a two-skill solution. This skill creates the dashboard. The co
 
 ## What you get
 
-- A saved dashboard file, `Career Dashboard - <Employee Name>.html`, in the Career Dashboards document library. To create a fresh dashboard for the same employee, delete the old file from Career Dashboards first. Copilot can't always replace an existing file, and the save can fail with an edit conflict.
+- A saved dashboard file, `Career Dashboard - <Employee Name>.html`, in the **Career Dreamer** folder in the signed-in user's own OneDrive. The file stays private. A rerun for the same employee replaces the same file. If the save fails with an edit conflict, delete the old file from that folder and run the skill again.
 - A live dashboard: each time the file opens, it reads the lists fresh through a LiveData manifest. New projects, new roles and newly confirmed skills show up the next time it opens.
 - The employee fixed in the file by a small preset block, so there is no "who are you" picker.
 - A Projects / Careers toggle. Projects and career roles sit on rings around the employee: the inner ring is a strong match (85% and up), the next ring is 60% and up, and the outer ring is below 60%.
@@ -131,9 +131,9 @@ Set the Career Dreamers list to **read own items**: in **List settings > Advance
 
 *Career Dreamers list: item-level permissions set so each person reads and edits only the items they created.*
 
-### 4. The Career Dashboards document library
+### 4. OneDrive for the dashboard file
 
-Create a document library named **Career Dashboards** on the same site. The skill saves each employee's dashboard file there. If the library is missing, the skill says so and stops. It does not create the library and does not save the file anywhere else.
+No document library is needed for the dashboards. The skill saves each employee's dashboard in the signed-in user's own OneDrive, in a folder named **Career Dreamer**. If that folder does not exist yet, for example in a OneDrive that has never been used, the skill creates the folder before it saves the file. The file stays private. The skill never saves the dashboard to a SharePoint site library.
 
 ### 5. The Quick Steps column
 
@@ -172,7 +172,7 @@ The skill finds the six lists by display name. If one of them is missing, it say
 
 1. The employee joins Career Dreamer with the [career-dreamer-join](../career-dreamer-join/README.md) form. After they submit and confirm in chat, one row is added to the Career Dreamers list.
 2. On their row, the employee clicks **Create my Career Dashboard**. The Quick Step asks Copilot to run this skill for that row.
-3. The skill reads the employee from the selected row, finds the six lists by name on the current site, fills in the manifest placeholders and the employee preset, and saves `Career Dashboard - <Employee Name>.html` in Career Dashboards.
+3. The skill reads the employee from the selected row, finds the six lists by name on the current site, fills in the manifest placeholders and the employee preset, and saves `Career Dashboard - <Employee Name>.html` in the **Career Dreamer** folder in the signed-in user's own OneDrive.
 4. The employee opens the file. They are in the center with their skills from the People Skills list. Projects or career roles sit on rings around them, closer when their skills cover more of what is needed.
 5. Hovering or clicking a project or role shows what it is about, the skills they have, the skills they are missing, and colleagues who have a missing skill and could help as mentors.
 
@@ -180,20 +180,24 @@ The match is a count of required skills: required skills the employee has, divid
 
 ## Sharing and permissions
 
-The read-own-items setting on the Career Dreamers list applies only to that list. It does not set permissions on the People Skills list, the lookup lists or the saved dashboard files. The setup must set those on purpose.
+Each dashboard is saved privately in the employee's own OneDrive. The read-own-items setting on the Career Dreamers list applies only to that list. It does not set permissions on the People Skills list or the lookup lists.
 
 ### Intended readers
 
-- **Saved dashboard files:** each employee reads their own dashboard. The Career Dashboards library does not restrict files by itself, so the setup must restrict it. For example, break permission inheritance on the library, then give each file unique permissions so it is visible only to the employee it belongs to and to site owners. Another option is to set item-level permissions on the library. Pick one approach and check it with the procedure below. Nothing in the skill changes file permissions.
+- **Saved dashboard files:** each employee has their own dashboard, `Career Dashboard - <Employee Name>.html`, in the **Career Dreamer** folder in their own OneDrive. The file's sharing stays Private, so other employees cannot open it. If the folder does not exist yet, for example in a OneDrive that has never been used, the skill creates the folder before it saves the file.
 - **People Skills list:** site members need read access, because the dashboard reads it live to show the employee's skills and the colleagues who have a missing skill (suggested mentors). Besides names and profile details, it holds only the confirmed skills that the daily sync has written (see below).
 - **Skills, Projects, ProjectSkills, Job Roles and RoleSkills:** site members need read access, because the dashboard reads these lists live. They hold role, project and skill catalog data, not personal data.
 - **Career Dreamers:** each employee sees only their own row, through the read-own-items setting in the prerequisites.
 
 ### View-only links when the file is saved
 
-When Copilot saves a dashboard, SharePoint shows a "Share linked content" confirmation. It asks to create view-only links for the six lists in the LiveData manifest, so the file can read them live when it opens. The skill tells Copilot to explain this in one sentence and wait. The user chooses Continue or cancel. Copilot never accepts on the user's behalf. If the user declines, no file is saved, and Copilot says the dashboard can't show live data without the links.
+When Copilot saves a dashboard, SharePoint shows a "Share linked content" confirmation. It asks to create view-only links for the six lists in the LiveData manifest, so the file can read them live when it opens. The card is part of SharePoint, and the skill does not suppress it or accept it in advance. The skill tells Copilot to explain this in one sentence and wait. The user chooses Continue or cancel. If the user declines, no file is saved, and Copilot says the dashboard can't show live data without the links.
 
-> TODO: Add the observed "Share linked content" test result here, and the screenshot `assets/share-linked-content-card.png` (to be added) with a caption.
+In testing, the card listed the six lists (People Skills, Skills, Projects, ProjectSkills, Job Roles and RoleSkills) with Continue and Cancel. After the user chose Continue, the dashboard was saved privately in the user's own OneDrive and showed live data.
+
+![Share linked content card in Copilot listing the six lists, with Continue and Cancel](./assets/share-linked-content-card.png)
+
+*The "Share linked content" card that SharePoint shows before the dashboard is saved. It asks to create view-only links for the six lists, and the user chooses Continue or Cancel. Names, email and the site address are masked.*
 
 ### How the daily sync preserves employee choices
 
@@ -205,11 +209,11 @@ Use a second test user who is a site member and has joined Career Dreamer, so th
 
 1. In a separate browser profile, sign in as the second test user.
 2. Open the Career Dreamers list. Confirm that the second user sees only their own row.
-3. Open the Career Dashboards library. Try to open the dashboard file that belongs to the other employee. Confirm that the second user cannot open it.
+3. In the second user's OneDrive, open Shared. Confirm that no dashboard file that belongs to another employee is listed there.
 4. Create the second user's own dashboard with the **Create my Career Dashboard** button, and confirm the "Share linked content" card. Open that file and confirm it shows live data.
-5. Confirm that opening their own dashboard gives the second user no edit rights on the file and no access to other dashboard files. For example, check that the file opens read-only and that the other employee's file is still not listed or cannot be opened.
+5. Confirm that the second user's dashboard is in the **Career Dreamer** folder in their own OneDrive, and that its sharing is Private.
 
-> TODO: Add the observed result of this access check here.
+In testing, two other test users joined Career Dreamer and created their dashboards. Each saw only their own row in the Career Dreamers list, and each dashboard was saved privately in that user's own OneDrive. Neither could see another employee's dashboard. One of them had no skills in People Skills, and that dashboard showed the empty state "No skills found on this person's People Skills profile yet." with 0 of N for each project and role, which is expected.
 
 ## Screenshots
 
@@ -240,6 +244,10 @@ Use a second test user who is a site member and has joined Career Dreamer, so th
 ![Projects list](./assets/projects-list.png)
 
 *The Projects list: Title, Active and Description. The site address is masked.*
+
+![Share linked content card in Copilot listing the six lists, with Continue and Cancel](./assets/share-linked-content-card.png)
+
+*The "Share linked content" card that SharePoint shows before the dashboard is saved. It asks to create view-only links for the six lists, and the user chooses Continue or Cancel. Names, email and the site address are masked.*
 
 ## SharePoint Skill
 

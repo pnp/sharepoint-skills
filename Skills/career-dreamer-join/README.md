@@ -28,7 +28,7 @@ Or add a button, such as a Button web part or a Quick Step, that sends the same 
 - The **Career Dreamers** list on the current site, with these columns: Title (the person's display name), Dreamer (Person), Email (single line of text), JoinedOn (date), Goal (Choice: Grow in my role, Move to a new role, Explore) and Status (Choice: Active, Paused, default Active).
 - Item-level permissions on Career Dreamers set so each person reads and edits only the items they created (read own items).
 - Permission for employees to add items to the Career Dreamers list.
-- The dashboard part of the solution also needs People Skills with inferencing on, the "People Skills daily sync" Power Automate flow, the People Skills, Skills, Projects, ProjectSkills, Job Roles and RoleSkills lists, the Career Dashboards document library and the Quick Steps column. See [Prerequisites in the dashboard skill](../create-my-career-dreamer-dashboard/README.md#prerequisites).
+- The dashboard part of the solution also needs People Skills with inferencing on, the "People Skills daily sync" Power Automate flow, the People Skills, Skills, Projects, ProjectSkills, Job Roles and RoleSkills lists, a OneDrive for each employee (the dashboard is saved in a Career Dreamer folder there) and the Quick Steps column. See [Prerequisites in the dashboard skill](../create-my-career-dreamer-dashboard/README.md#prerequisites).
 
 ![Career Dreamers list advanced settings with item-level permissions set to read and edit own items](./assets/career-dreamers-item-level-permissions.png)
 

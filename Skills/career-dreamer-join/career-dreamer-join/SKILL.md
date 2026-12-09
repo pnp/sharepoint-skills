@@ -17,7 +17,7 @@ If `reference.html` cannot be loaded, tell the user it is missing and stop. Do n
 The file ships with fictional sample data so it can be opened locally. In a site, replace it with live data:
 
 1. Set `source` to `"lists"`.
-2. Set `me` to `{ name, upn }` for the signed-in user: their display name and sign-in address (UPN). The form shows the name read-only.
+2. Set `me` to `{ name, upn }` for the signed-in user: their display name and sign-in address (UPN). Always fill `me.name` with the signed-in user's display name, taken from the signed-in user and not from a list. When `me.name` is filled, the form shows it read-only. If the display name cannot be resolved, set `me.name` to an empty string. The form then makes the "Your name" field editable, and Join stays disabled until a name is present.
 3. Read the Career Dreamers list. Set `existing` to `{ joinedOn, status }` if the signed-in user already has a row there: match the Dreamer person, the Email text, or Created By (Author) to the signed-in user, ignoring letter case. `joinedOn` is `YYYY-MM-DD`. If they have no row, set `existing` to `null`. With item-level permissions on the list, a member only sees their own rows, so the rows you can read are theirs.
 4. Leave `goals` as `["Grow in my role", "Move to a new role", "Explore"]`.
 5. Put no list URL or site URL in `JOIN_DATA`.
@@ -26,7 +26,7 @@ The file ships with fictional sample data so it can be opened locally. In a site
 
 ## Submit
 
-The Join button sends the answers as a chat message. The hidden input is `__payload`, a JSON object with an `items` array holding one entry: `Title` (the user's display name), `Dreamer` (the user's display name), `Email` (the user's UPN), `JoinedOn` (`YYYY-MM-DD`), `Goal` (one of the three goals, or empty) and `Status` (always `Active`). The answers contain no list address.
+The Join button sends the answers as a chat message. The hidden input is `__payload`, a JSON object with an `items` array holding one entry: `Title` (the user's display name, or the name the user typed if the field was editable), `Dreamer` (the same name as `Title`), `Email` (the user's UPN), `JoinedOn` (`YYYY-MM-DD`), `Goal` (one of the three goals, or empty) and `Status` (always `Active`). The answers contain no list address.
 
 Before writing, read the Career Dreamers list again.
 - If the signed-in user already has a row (Dreamer, Email or Created By is the signed-in user), do not create another one. Say they are already part of Career Dreamer.
