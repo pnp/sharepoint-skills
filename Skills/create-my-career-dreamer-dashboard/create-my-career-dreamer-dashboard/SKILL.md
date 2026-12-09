@@ -15,7 +15,7 @@ Never create, update or delete any list item. Never claim a file was saved unles
 1. Use the Career Dreamers row that was selected, for example the row whose Quick Step button was clicked. Find the list by its display name, Career Dreamers, on the current site.
 2. If no row was selected, or more than one row was selected, ask which Career Dreamers row to use and stop. Do not use the signed-in user, do not guess, and do not pick a row yourself.
 3. Read these columns of the selected row: Dreamer (person), Email, Title and Status.
-4. The employee name is the Dreamer display name. If Dreamer is empty, use Title. The employee email is Email. If both the name and the email are empty, say the row has no employee and stop.
+4. The employee name is the Dreamer display name. If Dreamer is empty, use Title. The employee email is Email and must be the employee's sign-in address (UserPrincipalName). If Email is empty, ask the user to fill it in on their row and stop. Never identify an employee by display name alone.
 5. If Status is `Paused`, say that this Career Dreamer is paused and stop. If Status is empty, treat it as Active.
 
 ## 2. Save location

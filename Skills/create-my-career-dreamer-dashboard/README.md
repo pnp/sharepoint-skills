@@ -178,6 +178,8 @@ The skill finds the six lists by display name. If one of them is missing, it say
 
 The match is a count of required skills: required skills the employee has, divided by required skills, shown as "3 of 3 skills". The employee's skills come only from the Skills field of their People Skills row, matched to the Skills list by title or alias.
 
+Employees are matched only by sign-in address, not display name, so people with the same name keep separate skills, matches and mentor records. The Career Dreamers row must have Email filled in with that sign-in address. People Skills rows with missing or duplicate UserPrincipalName values are excluded with a warning until the list owner corrects them; the dashboard never substitutes a same-name colleague.
+
 ## Sharing and permissions
 
 Each dashboard is saved privately in the employee's own OneDrive. The read-own-items setting on the Career Dreamers list applies only to that list. It does not set permissions on the People Skills list or the lookup lists.

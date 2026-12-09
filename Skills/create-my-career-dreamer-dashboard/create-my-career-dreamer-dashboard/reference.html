@@ -396,7 +396,7 @@ svg.narrow .ring-label{font-size:9.5px}
   /* ============================== Model ============================== */
   var model = null;   // built from the lists
   function build(raw) {
-    var m = { skillByKey: {}, skills: [], people: [], peopleByKey: {}, projects: [], roles: [], unmatched: {} };
+    var m = { skillByKey: {}, skills: [], people: [], peopleByKey: {}, projects: [], roles: [], unmatched: {}, identityIssues: false };
 
     // skills (active only) with aliases
     raw["Skills"].forEach(function (r) {
@@ -408,10 +408,19 @@ svg.narrow .ring-label{font-size:9.5px}
     function canon(name) { var s = m.skillByKey[norm(name)]; return s ? s.key : ""; }
 
     // people and their skills, from People Skills only
-    var lastSynced = 0;
+    var lastSynced = 0, duplicatePeople = {};
     raw["People Skills"].forEach(function (r) {
       var nm = cleanName(r.Title); if (!nm) return;
-      var p = { name: nm, key: norm(nm), upn: norm(r.UserPrincipalName), job: cleanName(r.JobTitle), dept: cleanName(r.Department),
+      var upn = norm(r.UserPrincipalName);
+      if (!upn) { m.identityIssues = true; return; }
+      var key = "upn:" + upn;
+      if (m.peopleByKey[key] || duplicatePeople[key]) {
+        m.identityIssues = true;
+        duplicatePeople[key] = true;
+        delete m.peopleByKey[key];
+        return;
+      }
+      var p = { name: nm, key: key, upn: upn, job: cleanName(r.JobTitle), dept: cleanName(r.Department),
                 city: cleanName(r.City), country: cleanName(r.Country), skills: {} };
       String(r.Skills || "").split(";").forEach(function (sn) {
         sn = cleanName(sn); if (!sn) return;
@@ -421,6 +430,7 @@ svg.narrow .ring-label{font-size:9.5px}
       m.people.push(p); m.peopleByKey[p.key] = p;
       lastSynced = Math.max(lastSynced, dateVal(r.LastSynced));
     });
+    m.people = m.people.filter(function (p) { return !duplicatePeople[p.key]; });
     m.lastSynced = lastSynced;
 
     // targets: required skills, de-duplicated, RequiredLevel ignored
@@ -486,8 +496,8 @@ svg.narrow .ring-label{font-size:9.5px}
 
   /* ---- employee fixed in this file ----
      The PRESET_EMPLOYEE block in the head names the one employee this file is for. The page matches that
-     email (against UserPrincipalName in People Skills), then the name (against Title). It never uses the
-     signed-in user, stored choices or a picker. */
+     email against a unique UserPrincipalName in People Skills. Display names are labels, not identities.
+     It never uses the signed-in user, stored choices or a picker. */
   function trimEnds(s) {
     var a = 0, b = s.length;
     while (a < b && isSpace(s.charAt(a))) a++;
@@ -542,20 +552,18 @@ svg.narrow .ring-label{font-size:9.5px}
       var o = JSON.parse(txt);
       if (o && typeof o === "object" && !Array.isArray(o)) {
         preset.name = cleanName(o.name); preset.email = squash(String(o.email == null ? "" : o.email));
-        preset.ok = !!(preset.name || preset.email);
+        preset.ok = !!preset.email;
       }
     } catch (e) { preset.ok = false; }
     return preset;
   }
   function findPresetPerson() {
-    var email = norm(preset.email), name = norm(preset.name), i, p;
-    if (email) for (i = 0; i < model.people.length; i++) { p = model.people[i]; if (p.upn && p.upn === email) return p; }
-    if (name) for (i = 0; i < model.people.length; i++) { p = model.people[i]; if (p.key === name) return p; }
-    return null;
+    var email = norm(preset.email);
+    return email ? model.peopleByKey["upn:" + email] || null : null;
   }
   function presetNotFoundText() {
     var who = preset.name || preset.email;
-    if (!preset.ok) return "This dashboard has no employee set, so there is no map to show. Run the dashboard skill again from your row in the Career Dreamers list.";
+    if (!preset.ok) return "This dashboard has no employee sign-in address set, so there is no map to show. Fill in Email on your Career Dreamers row and run the dashboard skill again.";
     return "We could not find " + who + " in People Skills yet, so there is no map to show. Once this person is in the People Skills list, open this file again.";
   }
 
@@ -1322,6 +1330,10 @@ svg.narrow .ring-label{font-size:9.5px}
     });
     if (errors.length) showBanner("Some lists could not be read. " + errors.join(" "));
     model = build(raw);
+    if (model.identityIssues) {
+      showBanner((errors.length ? "Some lists could not be read. " + errors.join(" ") + " " : "")
+        + "Some People Skills rows have missing or duplicate sign-in addresses and were excluded. Ask the list owner to correct them.");
+    }
     if (model.lastSynced) {
       var d = new Date(model.lastSynced);
       $("footStamp").textContent = "People Skills synced " + d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
