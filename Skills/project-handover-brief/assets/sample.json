@@ -1,0 +1,50 @@
+[
+  {
+    "name": "project-handover-brief",
+    "source": "https://github.com/pnp/sharepoint-skills",
+    "title": "Project Handover Brief",
+    "shortDescription": "Generate a comprehensive, evidence-based project handover brief from SharePoint project documents and records.",
+    "url": "https://github.com/pnp/sharepoint-skills/tree/main/Skills/project-handover-brief",
+    "longDescription": [
+      "Consolidates project information from SharePoint documents and structured records to support transitions between Project Managers.",
+      "Reviews project scope, status, schedule, budget, stakeholders, RAID items, dependencies, decisions, and outstanding actions.",
+      "Identifies missing, outdated, conflicting, and unverified information, with traceable references to source material.",
+      "Provides actionable priorities for the incoming Project Manager's first 30 days.",
+      "Operates in read-only mode and returns the handover brief directly in chat."
+    ],
+    "creationDateTime": "2026-12-10",
+    "updateDateTime": "2026-12-10",
+    "products": [
+      "SharePoint",
+      "Microsoft 365 Copilot"
+    ],
+    "metadata": [
+      {
+        "name": "SAMPLE-TYPE",
+        "value": "SharePoint-AI-Skill"
+      },
+      {
+        "name": "SKILL-CATEGORY",
+        "value": "Project Management"
+      }
+    ],
+    "thumbnails": [
+      {
+        "type": "image",
+        "order": 100,
+        "url": "https://github.com/pnp/sharepoint-skills/raw/main/Skills/project-handover-brief/assets/preview.png",
+        "alt": "Project Handover Brief skill preview"
+      }
+    ],
+    "authors": [
+      {
+        "gitHubAccount": "a-villarruel",
+        "pictureUrl": "https://github.com/a-villarruel.png",
+        "name": "Antonio Villarruel"
+      }
+    ],
+    "references": [
+      "https://agentskills.io/specification"
+    ]
+  }
+]
