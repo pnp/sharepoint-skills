@@ -63,7 +63,11 @@ The LiveData manifest in `reference.html` ships with setup placeholders instead 
    - In the LiveData manifest (`<script type="application/json" class="ka-livedata-manifest">`), change only the placeholders listed in section 3. Do not add, remove or rewrite manifest entries.
    - Do not add list data, a data block, a form, a data-ka-prompt attribute or a person picker.
    - Do not rewrite CSS, colors, layout, labels or JavaScript.
-4. If the save step asks to create view-only links for the lists in the LiveData manifest, accept it (create the view-only links). This lets the file read those lists when it opens.
+4. When the file is saved, SharePoint shows a "Share linked content" confirmation that asks to create view-only links for the lists in the LiveData manifest. Never accept this confirmation on the user's behalf, and never grant any new access without the user's explicit confirmation.
+   - Explain in one sentence that the file needs view-only links to the six lists to read them live each time it opens.
+   - Wait for the user to choose Continue or cancel.
+   - If the user chooses Continue, carry on and save the file as described in section 5.
+   - If the user cancels or declines, stop without saving. Say that the dashboard can't show live data without the view-only links, so no file was saved.
 
 ## 5. Save the file
 

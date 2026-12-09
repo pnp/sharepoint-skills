@@ -178,6 +178,39 @@ The skill finds the six lists by display name. If one of them is missing, it say
 
 The match is a count of required skills: required skills the employee has, divided by required skills, shown as "3 of 3 skills". The employee's skills come only from the Skills field of their People Skills row, matched to the Skills list by title or alias.
 
+## Sharing and permissions
+
+The read-own-items setting on the Career Dreamers list applies only to that list. It does not set permissions on the People Skills list, the lookup lists or the saved dashboard files. The setup must set those on purpose.
+
+### Intended readers
+
+- **Saved dashboard files:** each employee reads their own dashboard. The Career Dashboards library does not restrict files by itself, so the setup must restrict it. For example, break permission inheritance on the library, then give each file unique permissions so it is visible only to the employee it belongs to and to site owners. Another option is to set item-level permissions on the library. Pick one approach and check it with the procedure below. Nothing in the skill changes file permissions.
+- **People Skills list:** site members need read access, because the dashboard reads it live to show the employee's skills and the colleagues who have a missing skill (suggested mentors). Besides names and profile details, it holds only the confirmed skills that the daily sync has written (see below).
+- **Skills, Projects, ProjectSkills, Job Roles and RoleSkills:** site members need read access, because the dashboard reads these lists live. They hold role, project and skill catalog data, not personal data.
+- **Career Dreamers:** each employee sees only their own row, through the read-own-items setting in the prerequisites.
+
+### View-only links when the file is saved
+
+When Copilot saves a dashboard, SharePoint shows a "Share linked content" confirmation. It asks to create view-only links for the six lists in the LiveData manifest, so the file can read them live when it opens. The skill tells Copilot to explain this in one sentence and wait. The user chooses Continue or cancel. Copilot never accepts on the user's behalf. If the user declines, no file is saved, and Copilot says the dashboard can't show live data without the links.
+
+> TODO: Add the observed "Share linked content" test result here, and the screenshot `assets/share-linked-content-card.png` (to be added) with a caption.
+
+### How the daily sync preserves employee choices
+
+The "People Skills daily sync" flow reads each person's skills with Microsoft Graph (beta), `GET /beta/users/{id}/profile/skills`. This endpoint returns only skills the person has confirmed. Inferred skills that nobody confirmed are not returned. If a person turns off "Share your skills on your profile", the endpoint returns an empty list. So unconfirmed or hidden skills never reach the People Skills list. When the flow writes a person's row, it writes the skill names it got from Graph, so skills the person later removes or hides drop out of the list at the next daily run.
+
+### Check access with a separate account
+
+Use a second test user who is a site member and has joined Career Dreamer, so they have their own row. Also have one dashboard file that belongs to another employee.
+
+1. In a separate browser profile, sign in as the second test user.
+2. Open the Career Dreamers list. Confirm that the second user sees only their own row.
+3. Open the Career Dashboards library. Try to open the dashboard file that belongs to the other employee. Confirm that the second user cannot open it.
+4. Create the second user's own dashboard with the **Create my Career Dashboard** button, and confirm the "Share linked content" card. Open that file and confirm it shows live data.
+5. Confirm that opening their own dashboard gives the second user no edit rights on the file and no access to other dashboard files. For example, check that the file opens read-only and that the other employee's file is still not listed or cannot be opened.
+
+> TODO: Add the observed result of this access check here.
+
 ## Screenshots
 
 ![Dashboard, Projects view](./assets/dashboard-projects.png)
