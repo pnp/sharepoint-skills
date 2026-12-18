@@ -16,6 +16,6 @@ On the page, open Copilot in SharePoint and say: *"check this page for accessibi
 
 ## What to expect
 
-Findings for P1, A1, A2, H1, L1, L2, T1, S1, S2 and P2, each with its element, WCAG 2.2 criterion and fix, a "Not checked" list that names colour contrast, keyboard use and linked documents, and an HTML report in the `Accessibility Review Reports` folder. The skill reads heading levels, table header cells and image alternative text from the page source (`CanvasContent1`); if the tools on your tenant do not return it, those rules are listed under "Not checked" instead of as findings.
+Findings for P1, A1, A2, H1, T1, S1, S2 and P2, each with its element, WCAG 2.2 criterion and fix. The two links ("To book, click here." and the bare URL after "The full policy is at") get their purpose from their sentence, so they meet WCAG 2.4.4 and appear only as optional advice to make the link text say it on its own. Then a "Not checked" list that names colour contrast, keyboard use and linked documents, and an HTML report in the `Accessibility Review Reports` folder. The skill reads heading levels, table header cells and image alternative text from the page source (`CanvasContent1`); if the tools on your tenant do not return it, those rules are listed under "Not checked" instead of as findings.
 
 If Copilot answers without the skill (no "Used site skill" line above the answer), ask for it by name: *"Run the page-accessibility-review skill on this page"*.

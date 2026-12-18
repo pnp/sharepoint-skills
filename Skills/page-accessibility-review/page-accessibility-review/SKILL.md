@@ -1,7 +1,7 @@
 ---
 name: page-accessibility-review
 description: |-
-  Reviews one or more SharePoint pages for the accessibility problems a page author controls - images without useful alternative text, skipped or empty headings, link text that says nothing out of context, tables without a header row, instructions that rely on colour or position, and unclear page titles. Each finding names the exact element, the WCAG 2.2 success criterion it relates to, and the fix in the page editor. Also lists what it could not check, so a clean result is never mistaken for a full audit. Saves a self-contained HTML report.
+  Reviews one or more SharePoint pages for the accessibility problems a page author controls - images without useful alternative text, skipped or empty headings, links whose purpose cannot be told from their text and context, tables without a header row, instructions that rely on colour or position, and unclear page titles. Each finding names the exact element, the WCAG 2.2 success criterion it relates to, and the fix in the page editor. Also lists what it could not check, so a clean result is never mistaken for a full audit. Saves a self-contained HTML report.
 
   It is strictly advisory and read-only - it never edits, publishes or republishes a page.
 
@@ -52,7 +52,7 @@ For each page in scope, read:
 
 - The **page title** and the page **URL**.
 - The **page body** in reading order: section by section, column by column, web part by web part.
-- For **text** content: headings with their level, paragraphs, lists, links (link text and destination) and tables (whether a header row or header column is set, and any table alternative text, if the content exposes it).
+- For **text** content: headings with their level, paragraphs, lists, links (link text, any `aria-label` or `aria-labelledby`, the destination, and the sentence, paragraph, list item or table cell the link sits in) and tables (whether a header row or header column is set, and any table alternative text, if the content exposes it).
 - For **images** (Image web part, images inside text, Hero, Image gallery): the alternative text and the caption, if the content exposes them.
 - For **embedded media** (Stream, YouTube, File viewer, Embed): only that it is present and what it is.
 
@@ -76,9 +76,9 @@ Evaluate each page against the rules below. Every finding must quote or point to
 | H1 | Heading levels skip a level going down (for example a Heading 1 followed directly by a Heading 3). | Medium | 1.3.1 Info and Relationships | Change the lower heading to the next level down, or add the missing level. |
 | H2 | A heading is empty, or is a whole sentence of body text formatted as a heading for size. | Medium | 1.3.1 Info and Relationships; 2.4.6 Headings and Labels | Remove the heading formatting, or write a short heading that names the section. |
 | H3 | A long text section (roughly more than 300 words) has no heading at all. | Low | 2.4.6 Headings and Labels | Split it with headings that name each part. |
-| L1 | Link text does not say where it goes out of context: "click here", "here", "read more", "more", "link", "this". | Medium | 2.4.4 Link Purpose (In Context) | Make the link text the name of the destination, for example "Travel expense policy". |
-| L2 | A bare URL is used as link text. | Low | 2.4.4 Link Purpose (In Context) | Replace the URL with the name of the destination. |
-| L3 | The same link text points to different destinations on the same page. | Low | 2.4.4 Link Purpose (In Context) | Give each link text that names its own destination. |
+| L1 | The purpose of a link cannot be told from its link text together with its context (see "Link purpose" below), for example a paragraph that reads only "Click here." | Medium | 2.4.4 Link Purpose (In Context) | Make the link text the name of the destination, for example "Travel expense policy". |
+| L2 | A bare URL is the link text and its context does not say what the destination is. | Low | 2.4.4 Link Purpose (In Context) | Replace the URL with the name of the destination. |
+| L3 | The same link text points to different destinations on the same page, and the context of each does not tell them apart. | Low | 2.4.4 Link Purpose (In Context) | Give each link text that names its own destination. |
 | T1 | A data table has no header row or header column set. | Medium | 1.3.1 Info and Relationships | In the text web part's table options, turn on the header row (and header column if the first column labels the rows). |
 | T2 | A table is used only for layout (one row, or cells holding paragraphs or images side by side). | Low | 1.3.1 Info and Relationships | Use page sections and columns for layout instead of a table. |
 | S1 | An instruction relies only on colour ("the items in red", "the green button"). | Medium | 1.4.1 Use of Color | Add a word or symbol that does not depend on colour, for example "the items marked Required". |
@@ -86,9 +86,11 @@ Evaluate each page against the rules below. Every finding must quote or point to
 | P1 | The page title does not describe the page ("New page", "Page 1", "Draft", "Untitled", a file name). | Medium | 2.4.2 Page Titled | Rename the page to say what it is about. |
 | P2 | A long passage (more than one sentence) is written in capital letters. | Low | Readability (not a WCAG failure) | Use sentence case; use bold or a heading for emphasis. |
 
+**Link purpose.** WCAG 2.4.4 is met when the purpose of a link can be determined from its accessible name (the link text, or its `aria-label` or `aria-labelledby` when the source has one) together with its programmatically determined context: the same sentence, paragraph, list item or table cell, or the header cell of a data table the link sits in. Read that context before raising L1, L2 or L3. "Travel expense policy: [read more]" in one paragraph, or "The full policy is at https://..." meets 2.4.4 and is not an L finding. Generic link text is not a failure by itself, and neither is a bare URL or a repeated link label. When the purpose is clear from the context but the link text alone would not say it, you may add it to the report as **Advice**, clearly labelled "Optional, not a WCAG failure", with the same fix. Never count advice as a finding.
+
 **Decorative images.** An image that only decorates (a divider, a background pattern) may correctly have empty alternative text. If the page gives no evidence either way, raise A1 at Medium instead of High and say "may be decorative - confirm".
 
-**Severity.** High blocks people from information. Medium makes the page hard to use. Low is a quality issue. Never raise severity on inference alone.
+**Severity.** High blocks people from information. Medium makes the page hard to use. Low is a quality issue. Advice is optional and is not a finding. Never raise severity on inference alone.
 
 ## Not Checked By This Skill
 
@@ -120,6 +122,7 @@ Before building the report, check your findings:
 1. Every finding quotes or points to an element that exists on the page. Remove any finding you cannot point to.
 2. No finding is based on a property you could not read. Move those to "Not checked".
 3. Each rule ID, WCAG reference and fix matches the table above.
+4. Every L1, L2 or L3 finding names the context you read and says why the purpose is still unclear with it. If the context makes the purpose clear, move it to Advice or drop it.
 
 ### Step 4: Build a self-contained HTML report
 
@@ -129,14 +132,15 @@ Draft a single self-contained HTML file:
 - `body { margin: 0; }`; wrap every section in the same centred container (`max-width: 1100px; margin: 0 auto; padding: 0 24px;`).
 - Build the HTML with plain string concatenation; avoid nested template literals and complex regular expressions. If HTML generation fails twice, present the review as a Markdown table in chat and say the report could not be saved.
 - The report itself must be accessible: one `h1`, headings in order, `lang` on the `html` element, real `table` elements with `th` header cells and `scope`, link text that names the destination, and severity shown as a word, not only a colour.
-- **Summary band**: pages reviewed, review date, and counts of findings by severity.
-- **Per page**: the title (linked to the page), then a table of findings with columns Severity, Rule, Element, Evidence, WCAG 2.2, Fix. Then the page's "Not checked" list.
+- **Summary band**: pages reviewed, review date, counts of findings by severity, and the number of advice items shown separately.
+- **Per page**: the title (linked to the page), then a table of findings with columns Severity, Rule, Element, Evidence, WCAG 2.2, Fix. Then any advice items under a heading "Advice (optional, not WCAG failures)". Then the page's "Not checked" list.
 - **Building page links**: SharePoint returns server-relative paths that already contain the site path (for example `/sites/Contoso/SitePages/Welcome.aspx`). To make an absolute URL, prepend only the tenant root (`https://contoso.sharepoint.com`). Never prepend the full site URL.
 - **Limitations section**: the "Not Checked By This Skill" list, and any page that could not be read.
 
 ### Step 5: Save the report
 
 - Save the HTML file in an `Accessibility Review Reports` folder in a document library on the current site. Create that folder only if it does not exist and only to hold reports.
+- Saving needs permission to add files (and, the first time, to create the folder) in that library. If the user can read the pages but cannot write there, do not look for another location: give the findings in the chat answer and say the report was not saved because they cannot add files to the library.
 - Use the file name `Accessibility-Review-<PageOrSite>-YYYY-MM-DD-HHMM.html`.
 - If the save fails, try once more. If the second attempt also fails, say so plainly with the error, keep the findings table in the chat answer, and do not claim a report was saved.
 
@@ -150,7 +154,7 @@ After saving, reply with a compact Markdown summary and the report link:
 [Open the report](<link>)
 
 - Pages reviewed: <n>
-- Findings: <h> high, <m> medium, <l> low
+- Findings: <h> high, <m> medium, <l> low<, plus <a> optional advice items>
 - Top fixes:
   - <page>: <rule> - <element> (<severity>)
   - ...

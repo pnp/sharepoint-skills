@@ -7,7 +7,7 @@ Reviews SharePoint pages for the accessibility problems a page author controls: 
 ## What you get
 
 - A prioritised list of fixes per page, each with the element (image, heading, link, table or sentence), the evidence, a High / Medium / Low severity, the related WCAG 2.2 success criterion and the action in the page editor
-- Checks for alternative text (missing, a file name, a placeholder or a copy of the caption), heading order, empty headings, link text, bare URLs, table headers, layout tables, colour-only and position-only instructions, page titles and long capitalised passages
+- Checks for alternative text (missing, a file name, a placeholder or a copy of the caption), heading order, empty headings, links whose purpose is unclear from their text and context (WCAG 2.4.4 allows the surrounding sentence, paragraph, list item or table cell to give it), table headers, layout tables, colour-only and position-only instructions, page titles and long capitalised passages
 - A "Not checked" list on every page: colour contrast, keyboard use, captions, linked documents, custom web parts, and any property the tools did not expose on that run
 - A self-contained, accessible HTML report saved to an `Accessibility Review Reports` folder
 - Strictly read-only: every change is left to the page author
@@ -26,7 +26,8 @@ Open the page you want to review, or select pages in the Site Pages library. Up 
 ## Prerequisites
 
 - A SharePoint site with modern pages.
-- Read access to the pages. The skill only reads pages and writes an HTML report file, so no special setup is required.
+- Read access to the pages you want reviewed. The review itself never changes a page.
+- To get the saved HTML report: permission to add files in a document library on the site (Edit or Contribute), and to create the `Accessibility Review Reports` folder the first time. Without it you still get the findings in the chat answer, and Copilot says the report could not be saved.
 
 ## Limits
 
