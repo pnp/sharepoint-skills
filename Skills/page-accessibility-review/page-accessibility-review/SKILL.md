@@ -75,7 +75,6 @@ Evaluate each page against the rules below. Every finding must quote or point to
 | A3 | An image of text: the alternative text or caption shows the image is mainly text (a poster, a screenshot of a table, a scanned notice). | Medium | 1.4.5 Images of Text | Put the text on the page as text; keep the image only as decoration or with a short alternative text. |
 | H1 | Heading levels skip a level going down (for example a Heading 1 followed directly by a Heading 3). | Medium | 1.3.1 Info and Relationships | Change the lower heading to the next level down, or add the missing level. |
 | H2 | A heading is empty, or is a whole sentence of body text formatted as a heading for size. | Medium | 1.3.1 Info and Relationships; 2.4.6 Headings and Labels | Remove the heading formatting, or write a short heading that names the section. |
-| H3 | A long text section (roughly more than 300 words) has no heading at all. | Low | 2.4.6 Headings and Labels | Split it with headings that name each part. |
 | L1 | The purpose of a link cannot be told from its link text together with its context (see "Link purpose" below), for example a paragraph that reads only "Click here." | Medium | 2.4.4 Link Purpose (In Context) | Make the link text the name of the destination, for example "Travel expense policy". |
 | L2 | A bare URL is the link text and its context does not say what the destination is. | Low | 2.4.4 Link Purpose (In Context) | Replace the URL with the name of the destination. |
 | L3 | The same link text points to different destinations on the same page, and the context of each does not tell them apart. | Low | 2.4.4 Link Purpose (In Context) | Give each link text that names its own destination. |
@@ -87,6 +86,8 @@ Evaluate each page against the rules below. Every finding must quote or point to
 | P2 | A long passage (more than one sentence) is written in capital letters. | Low | Readability (not a WCAG failure) | Use sentence case; use bold or a heading for emphasis. |
 
 **Link purpose.** WCAG 2.4.4 is met when the purpose of a link can be determined from its accessible name (the link text, or its `aria-label` or `aria-labelledby` when the source has one) together with its programmatically determined context: the same sentence, paragraph, list item or table cell, or the header cell of a data table the link sits in. Read that context before raising L1, L2 or L3. "Travel expense policy: [read more]" in one paragraph, or "The full policy is at https://..." meets 2.4.4 and is not an L finding. Generic link text is not a failure by itself, and neither is a bare URL or a repeated link label. When the purpose is clear from the context but the link text alone would not say it, you may add it to the report as **Advice**, clearly labelled "Optional, not a WCAG failure", with the same fix. Never count advice as a finding.
+
+**Long sections without headings.** WCAG 2.4.6 does not require headings; it requires the headings a page has to describe their topic. A long text section with no heading is therefore not a finding and never gets a WCAG reference. When a section runs to roughly more than 300 words without a heading, you may add it to the report as **Advice**, labelled "Optional, not a WCAG failure", with the fix "Split it with headings that name each part." Never count it as a finding.
 
 **Decorative images.** An image that only decorates (a divider, a background pattern) may correctly have empty alternative text. If the page gives no evidence either way, raise A1 at Medium instead of High and say "may be decorative - confirm".
 
@@ -123,6 +124,7 @@ Before building the report, check your findings:
 2. No finding is based on a property you could not read. Move those to "Not checked".
 3. Each rule ID, WCAG reference and fix matches the table above.
 4. Every L1, L2 or L3 finding names the context you read and says why the purpose is still unclear with it. If the context makes the purpose clear, move it to Advice or drop it.
+5. No finding is raised only because a section has no heading; that is Advice at most.
 
 ### Step 4: Build a self-contained HTML report
 
