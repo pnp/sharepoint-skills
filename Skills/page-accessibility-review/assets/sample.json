@@ -1,0 +1,61 @@
+[
+  {
+    "name": "pnp-sharepoint-skills-page-accessibility-review",
+    "source": "pnp",
+    "title": "Page Accessibility Review",
+    "shortDescription": "Reviews SharePoint pages for author-controlled accessibility problems (alternative text, headings, link text, table headers, colour-only instructions, page titles) and saves a report with the element, the WCAG 2.2 criterion and the fix for each. Lists what it could not check. Strictly advisory and read-only.",
+    "url": "https://github.com/pnp/sharepoint-skills/tree/main/Skills/page-accessibility-review",
+    "longDescription": [
+      "Most accessibility problems on a SharePoint page come from what the author put on it: an image without alternative text, a heading level picked for its size, a link that reads 'click here', a table whose first row is not a header, or an instruction that only works for people who can see colour. This skill reads the pages the current user can already see and checks them against a short set of author-controlled rules.",
+      "Every finding names the exact element, the evidence, a severity, the related WCAG 2.2 success criterion and the action in the page editor. Every page also gets a 'Not checked' list (colour contrast, keyboard use, captions, linked documents, and any property the tools did not expose), so a page with no findings is never mistaken for a full audit. The result is a self-contained, accessible HTML report in an Accessibility Review Reports folder. The skill never edits or publishes a page. Trigger phrases include 'check this page for accessibility', 'accessibility review' and 'review alt text on this page'."
+    ],
+    "creationDateTime": "2026-12-18",
+    "updateDateTime": "2026-12-18",
+    "products": [
+      "SharePoint",
+      "Microsoft 365 Copilot"
+    ],
+    "metadata": [
+      {
+        "key": "SAMPLE-TYPE",
+        "value": "SharePoint-AI-Skill"
+      },
+      {
+        "key": "SKILL-CATEGORY",
+        "value": "Content Management"
+      }
+    ],
+    "thumbnails": [
+      {
+        "type": "image",
+        "order": 100,
+        "url": "https://github.com/pnp/sharepoint-skills/raw/main/Skills/page-accessibility-review/assets/preview.png",
+        "alt": "Page Accessibility Review skill in action"
+      }
+    ],
+    "authors": [
+      {
+        "gitHubAccount": "OwnOptic",
+        "pictureUrl": "https://github.com/OwnOptic.png",
+        "name": "Elliot Margot"
+      }
+    ],
+    "references": [
+      {
+        "name": "agentskills.io specification",
+        "description": "The specification that SharePoint AI skills follow for installation and discovery.",
+        "url": "https://agentskills.io/specification"
+      },
+      {
+        "name": "Web Content Accessibility Guidelines (WCAG) 2.2",
+        "description": "The W3C recommendation the rule references point to.",
+        "url": "https://www.w3.org/TR/WCAG22/"
+      },
+      {
+        "name": "Optimize SharePoint site accessibility",
+        "description": "Microsoft guidance on alternative text and accessible SharePoint pages.",
+        "url": "https://learn.microsoft.com/sharepoint/dev/general-development/optimize-sharepoint-site-accessibility"
+      }
+    ]
+  }
+]
