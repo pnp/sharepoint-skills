@@ -1,0 +1,70 @@
+[
+  {
+    "name": "pnp-sharepoint-skills-christmas-3d-dashboard-view",
+    "source": "pnp",
+    "title": "Christmas 3D Dashboard View",
+    "shortDescription": "Adds a Nordic Christmas 3D view to a document library: files become wrapped gifts under a tree, folders become crates, and extras go in Santa's Overflow Toy Sack.",
+    "url": "https://github.com/pnp/sharepoint-skills/tree/main/Skills/christmas-3d-dashboard-view",
+    "longDescription": [
+      "Adds a new custom HTML Dashboard view to the document library where Copilot is open, without touching the default All Documents view. Files become wrapped gifts under a spruce tree and folders become labeled crates you can step into, with a Back signpost for nested folders.",
+      "Santa's Overflow Toy Sack holds files beyond the first 20 in the current folder. Four camera jump points (Overview, Under the Tree, Santa's Sleigh, Folders) move the camera at Santa's eye level. The view reads the library live, supports search, file type filters, a light show and optional sound.",
+      "The package contains the exact HTML template Copilot copies, with only five placeholders filled in (site URL, list ID, library title, root folder URL and view name), plus a README with screenshots. The template needs no external assets."
+    ],
+    "creationDateTime": "2026-12-20",
+    "updateDateTime": "2026-12-20",
+    "products": [
+      "SharePoint",
+      "Microsoft 365 Copilot"
+    ],
+    "metadata": [
+      {
+        "key": "SAMPLE-TYPE",
+        "value": "SharePoint-AI-Skill"
+      },
+      {
+        "key": "SKILL-CATEGORY",
+        "value": "Document Management"
+      }
+    ],
+    "thumbnails": [
+      {
+        "type": "image",
+        "order": 100,
+        "url": "https://github.com/pnp/sharepoint-skills/raw/main/Skills/christmas-3d-dashboard-view/assets/preview.png",
+        "alt": "Nordic Christmas 3D library with a spruce, red cabin, Santa's sleigh and folder crates"
+      },
+      {
+        "type": "image",
+        "order": 101,
+        "url": "https://github.com/pnp/sharepoint-skills/raw/main/Skills/christmas-3d-dashboard-view/assets/02-gift-card.png",
+        "alt": "Gift detail card for a wrapped document"
+      },
+      {
+        "type": "image",
+        "order": 102,
+        "url": "https://github.com/pnp/sharepoint-skills/raw/main/Skills/christmas-3d-dashboard-view/assets/03-sleigh-overflow-sack.png",
+        "alt": "Santa's Overflow Toy Sack listing three extra files"
+      },
+      {
+        "type": "image",
+        "order": 103,
+        "url": "https://github.com/pnp/sharepoint-skills/raw/main/Skills/christmas-3d-dashboard-view/assets/04-folders-view.png",
+        "alt": "Folders jump point showing Q1 Planning and Campaigns crates"
+      }
+    ],
+    "authors": [
+      {
+        "gitHubAccount": "anandragav",
+        "pictureUrl": "https://github.com/anandragav.png",
+        "name": "Anand Vijayaragavan"
+      }
+    ],
+    "references": [
+      {
+        "name": "agentskills.io specification",
+        "description": "The specification that SharePoint AI skills follow for installation and discovery.",
+        "url": "https://agentskills.io/specification"
+      }
+    ]
+  }
+]
