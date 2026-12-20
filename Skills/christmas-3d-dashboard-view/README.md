@@ -97,7 +97,7 @@ Live mode never falls back to the built-in sample library. An empty live library
 
 ### Search, sound, and motion
 
-- **Find a gift...** searches the whole library: tree gifts, overflow files, and nested folders. The dropdown shows matches, and the search covers the whole library even while you are inside a folder. Enter or a click opens the file's card. If the file lives in another folder, that folder opens first so the card appears beside the gift. Files in the overflow sack open their card at the right edge.
+- **Find a gift...** searches the whole library: tree gifts, overflow files, and nested folders. The dropdown shows matches, and the search covers the whole library even while you are inside a folder. Enter or a click opens the file's card. If the file lives in another folder, or in the library root, that folder opens first, the breadcrumb updates, and the card appears beside the gift once it is on the tree. Files in the overflow sack open their card at the right edge.
 - The "No matching files" banner only appears when there is truly no match. A hit in the overflow sack or another folder does not trigger a false empty banner.
 - **Sound** toggles a short Web Audio winter chime (off by default).
 - **Light Show** runs a short festive animation when reduced motion is not preferred.
@@ -127,7 +127,7 @@ All suites run headless in Chrome against the final build of the template (or a 
 | Suite | What it covers | Result on the final build |
 |---|---|---|
 | Suite: jump points | Jump bar visibility, 4 distinct camera presets, active pill, keys 1-4, typing digits in search does not jump, Reset View, reduced-motion snap, no overlap with folder chips | **18 / 18 pass**, 0 page errors |
-| Suite: search scope | Inside a folder (Q1 Planning), search finds a file in a nested subfolder and a file in a sibling folder, selecting a result opens that file's folder and its card with the live file link, the empty state message shows in the dropdown and banner, root search behaves as before | **15 / 15 pass**, 0 page errors |
+| Suite: search scope | Inside a folder (Q1 Planning), search finds a file in a nested subfolder and a file in a sibling folder, selecting a result from a nested folder, sibling folder, deeper folder or the library root switches to the right folder and checks breadcrumb, folder state, gifts, anchored card, leader line and live link every time, the empty state message shows in the dropdown and banner, root search behaves as before | **75 checks pass**, 0 page errors |
 | Suite: nested overflow | 23-file library (21 root, 1 in a folder, 1 in a nested subfolder): 20 gifts at root, sack shows 1 overflow file, each folder shows its own gift, library-wide search finds overflow and nested files without a false empty banner, sack open and close | **16 / 16 pass**, 0 page errors |
 | Suite: sack click | Sack hover tip, card opens for 20-file and 32-file libraries, overflow rows open their file card, Esc and empty-sky click close the card | **24 / 24 pass**, 0 page errors |
 | Suite: qa hardening | 5 scenarios: live binding, empty library, excluded HTML count, filters, refresh | **5 / 5 scenarios pass**, page errors empty in all 5 |
@@ -157,7 +157,7 @@ Fill only these in the `ka-livedata-manifest` block:
 | `{{LIBRARY_TITLE}}` | Library display title, JSON-escaped |
 | `{{LIBRARY_SERVER_RELATIVE_URL}}` | Library root folder server-relative URL |
 
-After filling, no `{{` placeholder may remain. Keep the manifest `select` field list unchanged.
+After filling, no `{{` placeholder may remain. Keep the manifest `select` field list unchanged. The view's own fields in step 5 use a separate, pinned list.
 
 ## Files in this skill
 
