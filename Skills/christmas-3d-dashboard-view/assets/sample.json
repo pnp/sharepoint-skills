@@ -37,7 +37,7 @@
         "type": "image",
         "order": 101,
         "url": "https://github.com/pnp/sharepoint-skills/raw/main/Skills/christmas-3d-dashboard-view/assets/02-gift-card.png",
-        "alt": "Gift detail card for a wrapped document"
+        "alt": "Gift detail card opened beside the clicked gift, joined by a small leader line"
       },
       {
         "type": "image",

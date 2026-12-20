@@ -24,9 +24,9 @@ Default camera at Santa's eye level. The spruce, gifts, folder crates, cabin, an
 
 ### 2. Gift detail card
 
-![Wrapped gift unwrapped with the document detail card open](assets/02-gift-card.png)
+![Wrapped gift unwrapped with the document detail card open beside it](assets/02-gift-card.png)
 
-Click a gift to unwrap it. The detail card shows type, title, folder, author, modified date, size, and gift style, plus **Open in new tab** and **Copy Link**.
+Click a gift to unwrap it. The detail card opens right beside that gift, with a small leader line and dot tying the card to the gift, and follows it while the camera moves. It shows type, title, folder, author, modified date, size, and gift style, plus **Open in new tab** and **Copy Link**.
 
 ### 3. Santa's Sleigh and Overflow Toy Sack
 
@@ -77,7 +77,7 @@ Live mode never falls back to the built-in sample library. An empty live library
 
 - Up to **20 files in the current folder** render as color-coded wrapped gifts by file type (Word, Excel, PowerPoint, PDF, Image, Archive).
 - Hover shows a tooltip with the file name and type.
-- Click unwraps the gift and opens the detail card. **Open in new tab** opens the real SharePoint file. **Copy Link** copies its URL.
+- Click unwraps the gift and opens the detail card anchored next to that gift (it flips to whichever side has room and stays inside the screen, below the top bar). On narrow screens (720 px or less) it becomes a bottom sheet. Santa's Overflow Toy Sack card anchors to the sack the same way. **Open in new tab** opens the real SharePoint file. **Copy Link** copies its URL.
 - The star topper tracks the newest file in the folder you are in.
 
 ### Folders and nested subfolders
