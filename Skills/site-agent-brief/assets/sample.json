@@ -1,0 +1,61 @@
+[
+  {
+    "name": "pnp-sharepoint-skills-site-agent-brief",
+    "source": "pnp",
+    "title": "Site Agent Brief",
+    "shortDescription": "Drafts a Microsoft 365 Copilot agent for the current SharePoint site: name, description and instructions within the Agent Builder limits, the knowledge sources to add and leave out, and starter prompts tied to items on the site. Read-only on the site's content.",
+    "url": "https://github.com/pnp/sharepoint-skills/tree/main/Skills/site-agent-brief",
+    "longDescription": [
+      "Most site agents are created with the default settings: the whole site as knowledge, a generic description and no starter prompts. They then answer from archived drafts, miss the list people ask about (selecting a site does not include its lists) and show users nothing about what they are for. This skill reads the current site first and writes a brief the site owner can paste into Agent Builder field by field.",
+      "The brief gives a name, a description and instructions with their character counts against the Agent Builder limits, the libraries, folders and one list to use as knowledge with an estimated file count against the 100 file limit, the content to leave out with a reason each, and four to six starter prompts, each tied to a file, page or list item that exists on the site. It flags near-duplicate titles, stale folders, unreadable files and thin sources. It never creates the agent or changes site content; it saves a self-contained HTML brief in an Agent Briefs folder. Trigger phrases include 'draft an agent for this site' and 'agent brief for this site'."
+    ],
+    "creationDateTime": "2026-12-21",
+    "updateDateTime": "2026-12-21",
+    "products": [
+      "SharePoint",
+      "Microsoft 365 Copilot"
+    ],
+    "metadata": [
+      {
+        "key": "SAMPLE-TYPE",
+        "value": "SharePoint-AI-Skill"
+      },
+      {
+        "key": "SKILL-CATEGORY",
+        "value": "Content Management"
+      }
+    ],
+    "thumbnails": [
+      {
+        "type": "image",
+        "order": 100,
+        "url": "https://github.com/pnp/sharepoint-skills/raw/main/Skills/site-agent-brief/assets/preview.png",
+        "alt": "Site Agent Brief skill in action"
+      }
+    ],
+    "authors": [
+      {
+        "gitHubAccount": "OwnOptic",
+        "pictureUrl": "https://github.com/OwnOptic.png",
+        "name": "Elliot Margot"
+      }
+    ],
+    "references": [
+      {
+        "name": "agentskills.io specification",
+        "description": "The specification that SharePoint AI skills follow for installation and discovery.",
+        "url": "https://agentskills.io/specification"
+      },
+      {
+        "name": "Build agents in Agent Builder",
+        "description": "The name, description and instructions limits the brief applies.",
+        "url": "https://learn.microsoft.com/microsoft-365-copilot/extensibility/agent-builder-build-agents"
+      },
+      {
+        "name": "Add knowledge sources to an agent in Agent Builder",
+        "description": "The SharePoint file and list limits the brief applies.",
+        "url": "https://learn.microsoft.com/microsoft-365-copilot/extensibility/agent-builder-add-knowledge"
+      }
+    ]
+  }
+]
