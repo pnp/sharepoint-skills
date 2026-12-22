@@ -1,0 +1,62 @@
+[
+  {
+    "name": "pnp-sharepoint-skills-site-agent-test-set",
+    "source": "pnp",
+    "title": "Site Agent Test Set",
+    "shortDescription": "Writes a Copilot Studio evaluation test set for an agent that answers from the current SharePoint site: questions with expected responses taken word for word from named items on the site, plus questions the agent should decline. Saves a CSV ready to import. Read-only on the site's content.",
+    "url": "https://github.com/pnp/sharepoint-skills/tree/main/Skills/site-agent-test-set",
+    "longDescription": [
+      "An agent built on a site is usually tested with a few questions typed by hand, once, and nobody writes down what the right answer was. When the site or the agent's instructions change later, nobody notices that an answer got worse. This skill reads the current site and writes those questions down with their expected responses, in the CSV format Copilot Studio imports for agent evaluations, so the same test can run again after every change.",
+      "Each expected response is quoted from one file, page or list item, with numbers, amounts and dates exactly as the source gives them, and each fact is tested once. It adds questions on the same topic that the site does not answer, whose expected response says so, to test that the agent declines instead of guessing. It leaves out archived, template and duplicate content, names the source of every question in its answer, and lists conflicts to check before importing. It never creates or runs an evaluation; it saves the CSV in an Agent Test Sets folder. Trigger phrases include 'write a test set for an agent on this site' and 'evaluation questions for our site agent'."
+    ],
+    "creationDateTime": "2026-12-22",
+    "updateDateTime": "2026-12-22",
+    "products": [
+      "SharePoint",
+      "Microsoft 365 Copilot",
+      "Microsoft Copilot Studio"
+    ],
+    "metadata": [
+      {
+        "key": "SAMPLE-TYPE",
+        "value": "SharePoint-AI-Skill"
+      },
+      {
+        "key": "SKILL-CATEGORY",
+        "value": "Content Management"
+      }
+    ],
+    "thumbnails": [
+      {
+        "type": "image",
+        "order": 100,
+        "url": "https://github.com/pnp/sharepoint-skills/raw/main/Skills/site-agent-test-set/assets/preview.png",
+        "alt": "Site Agent Test Set skill in action"
+      }
+    ],
+    "authors": [
+      {
+        "gitHubAccount": "OwnOptic",
+        "pictureUrl": "https://github.com/OwnOptic.png",
+        "name": "Elliot Margot"
+      }
+    ],
+    "references": [
+      {
+        "name": "agentskills.io specification",
+        "description": "The specification that SharePoint AI skills follow for installation and discovery.",
+        "url": "https://agentskills.io/specification"
+      },
+      {
+        "name": "Create a single response test set",
+        "description": "The CSV import format and limits the test set follows.",
+        "url": "https://learn.microsoft.com/microsoft-copilot-studio/analytics-agent-evaluation-create"
+      },
+      {
+        "name": "Create a test set for an agent (Microsoft Copilot)",
+        "description": "The conversation format used when the user asks for conversations.",
+        "url": "https://learn.microsoft.com/microsoft-copilot-studio/agents-experience/analytics-agent-evaluation-create"
+      }
+    ]
+  }
+]
