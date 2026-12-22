@@ -7,11 +7,12 @@ Writes a test set for an agent that answers from the current SharePoint site, in
 ## What you get
 
 - A CSV file with the header `Question,Expected response`, ready for **Import** on the agent's Evaluation page in Copilot Studio
-- By default 12 questions the site answers and 3 it should decline, or the number you ask for (at most 100)
+- By default 12 questions the site answers and 3 it should decline, or the number you ask for (at most 100 single responses)
 - Expected responses quoted from the source, with numbers, amounts and dates exactly as written, and each fact tested once
 - Archived, template and duplicate content left out
 - In the chat answer: the source of every question, and what to check before importing (an old and a new version of the same policy, a source the agent may not use)
-- On request, the conversation format (`conversationNumber,question,response`) instead of single responses
+- On request, the conversation format (`conversationNumber,question,response`) instead of single responses, within its own import limits: 20 conversations, 6 question-and-answer pairs in each, 1,000 characters for each question and expected response, 5 MB
+- If you ask for more than one file can hold, a file that fits and a note of what was left out and why
 
 ## When to use
 
@@ -31,7 +32,7 @@ Ask Copilot any of the following (or close variations) on the site the agent ans
 
 ## Limits
 
-The skill writes the test set; importing and running it is done in Copilot Studio. Read the expected responses before importing: they are what the agent's answers are scored against. The format and limits come from [Create a single response test set](https://learn.microsoft.com/microsoft-copilot-studio/analytics-agent-evaluation-create#create-a-test-set-file-to-import) and [Create a test set for an agent (Microsoft Copilot)](https://learn.microsoft.com/microsoft-copilot-studio/agents-experience/analytics-agent-evaluation-create#start-a-new-evaluation).
+The skill writes the test set; importing and running it is done in Copilot Studio. Read the expected responses before importing: they are what the agent's answers are scored against. The format and limits come from [Create a single response test set](https://learn.microsoft.com/microsoft-copilot-studio/analytics-agent-evaluation-create#create-a-test-set-file-to-import) and [Create a test set for an agent (Microsoft Copilot)](https://learn.microsoft.com/microsoft-copilot-studio/agents-experience/analytics-agent-evaluation-create#test-set-limits).
 
 ## Demo
 

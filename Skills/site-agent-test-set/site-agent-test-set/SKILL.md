@@ -36,11 +36,16 @@ Activate this skill when the user says any of the following (or close variations
 ## Inputs & Scope
 
 - The scope is the **current site**. If the user names a library, a folder, a list or a topic ("test questions for our travel policies"), keep the site as the scope and take questions only from that part of it.
-- If the user names how many questions they want, use that number, up to the limit below. Otherwise write 12 questions that the site answers and 3 that it does not.
+- If the user names how many questions they want, use that number, up to the limit of the chosen format below. Otherwise write 12 questions that the site answers and 3 that it does not.
+- Write single responses unless the user asks for conversations. For conversations, a number the user names ("10 conversations") counts conversations, not questions; without a number, group the 15 questions into conversations of 2 to 4 questions on one topic.
 - If the user is not on a SharePoint site and none is named, ask which site to use. Do not guess.
 - Only read content the current user can already access.
 
 ## Copilot Studio Import Format
+
+The two formats have separate limits. Choose the format first, then apply only its own table. Say in the answer which format the file uses.
+
+### Single responses (default)
 
 From [Create a single response test set](https://learn.microsoft.com/microsoft-copilot-studio/analytics-agent-evaluation-create#create-a-test-set-file-to-import):
 
@@ -52,9 +57,31 @@ From [Create a single response test set](https://learn.microsoft.com/microsoft-c
 | Length of one question | At most 1,000 characters, spaces included |
 | Expected response | Optional for import, but needed for the Exact match, Text match and Meaning match methods |
 
-If the user asks for **conversations** (several questions in a row) instead, use the format from [Create a test set for an agent (Microsoft Copilot)](https://learn.microsoft.com/microsoft-copilot-studio/agents-experience/analytics-agent-evaluation-create#start-a-new-evaluation): first row `conversationNumber,question,response`, rows with the same `conversationNumber` asked in order. Say in the answer which format the file uses.
+### Conversations (only when the user asks for several questions in a row)
 
-Do not state any other limit or behaviour of agent evaluations as fact; link the page above instead.
+From [Create a test set for an agent (Microsoft Copilot)](https://learn.microsoft.com/microsoft-copilot-studio/agents-experience/analytics-agent-evaluation-create#test-set-limits):
+
+| Rule | Value | What the import does above it |
+| --- | --- | --- |
+| File type | CSV (comma separated values) | |
+| First row | `conversationNumber,question,response`, in this order, and no other columns | |
+| Rows | One question-and-answer pair per row; rows with the same `conversationNumber` are kept together, in the order they are asked | |
+| Conversations in one file | At most 20 | Imports only the first 20 |
+| Question-and-answer pairs in one conversation | At most 6 | Imports only the first 6 |
+| Length of one question | At most 1,000 characters, spaces included | Skips the whole conversation |
+| Length of one expected response | At most 1,000 characters, spaces included | Skips the whole conversation |
+| File size | At most 5 MB | The file cannot be uploaded |
+
+### When the request is over a limit
+
+Plan the test set to fit before writing it, so that every row in the saved file is imported:
+
+- **Too many questions or conversations:** write as many as one file can hold and keep the most useful ones. For a request for 21 conversations, write 20.
+- **More than 6 pairs in a conversation:** keep the 6 most useful, in an order that still makes sense. Do not move the rest to another conversation unless they make sense without the earlier questions.
+- **A question or expected response that is too long:** shorten it to the fact being tested, with numbers, amounts, dates and names still exactly as in the source. Never cut a sentence off in the middle.
+- **Tell the user** what was asked, what was written, which limit caused it and what was left out, and offer a second file for the rest. Never reduce anything without saying so.
+
+Do not state any other limit or behaviour of agent evaluations as fact; link the pages above instead.
 
 ## What To Read
 
@@ -93,13 +120,15 @@ Write questions on the same topic that the site does **not** answer (for example
 ### Step 4: Self-check before saving
 
 1. The first row is exactly `Question,Expected response` (or `conversationNumber,question,response` for conversations).
-2. At most 100 questions, and none longer than 1,000 characters.
+2. The file fits the limits of its own format. Count the rows and characters of the finished CSV, not of the plan:
+   - **Single responses:** at most 100 questions, and no question longer than 1,000 characters.
+   - **Conversations:** at most 20 different `conversationNumber` values, at most 6 rows for each of them, no `question` and no `response` longer than 1,000 characters, and a file of at most 5 MB. The 100-question limit does not apply to this format.
 3. Every expected response of a question the site answers matches its source word for word on every number, amount, date and name. Re-read the source to check.
 4. Every source named exists with its exact name.
 5. No two questions test the same fact, even in different words.
 6. Every field that contains a comma, a double quote or a line break is wrapped in double quotes, and each double quote inside it is doubled (`""`).
 
-Fix anything that fails before going on.
+Fix anything that fails before going on, then check the whole list again. Do not save a file that is over a limit. If fixing it removed or shortened something the user asked for, report it in Step 6.
 
 ### Step 5: Save the CSV
 
@@ -117,7 +146,8 @@ Fix anything that fails before going on.
 [Open the CSV](<link>)
 
 - <n> questions the site answers, <m> it should decline, from <sources>
-- Format: single responses (`Question,Expected response`)
+- Format: <single responses (`Question,Expected response`) | <c> conversations (`conversationNumber,question,response`)>
+- Reduced to fit the import: <what was asked, what was written, which limit, what was left out; leave this line out if nothing was reduced>
 
 | # | Question | Source |
 | --- | --- | --- |
@@ -133,6 +163,8 @@ Nothing on the site was changed and no evaluation was created or run.
 ```
 
 The "Source" column lists the declined questions as "Not on the site".
+
+For conversations, add a "Conversation" column with the `conversationNumber` before "Question", and replace the "To use it" line with: in Copilot Studio, open the agent's Evaluate tab, select New evaluation and upload this file under Data source. Learn: [Create a test set for an agent (Microsoft Copilot)](https://learn.microsoft.com/microsoft-copilot-studio/agents-experience/analytics-agent-evaluation-create#upload-conversations-from-a-csv-file).
 
 ## Constraints
 
