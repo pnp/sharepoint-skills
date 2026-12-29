@@ -19,7 +19,6 @@ on:
 permissions:
   contents: read
   issues: write
-  pull-requests: read
 
 jobs:
   welcome:
@@ -85,6 +84,10 @@ jobs:
     name: Welcome pull request and check skill structure
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+      pull-requests: write
     concurrency:
       group: contribution-${{ github.event.workflow_run.head_repository.full_name || github.repository }}-${{ github.event.workflow_run.head_branch || inputs.pull_request_number }}
       cancel-in-progress: false
