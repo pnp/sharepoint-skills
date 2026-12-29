@@ -4,11 +4,6 @@ on:
   issues:
     types:
       - opened
-  pull_request_target:
-    types:
-      - opened
-      - reopened
-      - synchronize
   workflow_run:
     workflows:
       - Validate skills
@@ -24,11 +19,11 @@ on:
 permissions:
   contents: read
   issues: write
-  pull-requests: write
+  pull-requests: read
 
 jobs:
   welcome:
-    if: github.event_name == 'issues' || github.event.action == 'opened'
+    if: github.event_name == 'issues'
     name: Add welcome message and default label
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -38,8 +33,6 @@ jobs:
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         with:
           script: |
-            const isIssue = context.eventName === "issues";
-
             const issueMessage = [
               "Thank you for opening this issue.",
               "",
@@ -47,30 +40,13 @@ jobs:
               "",
               "Thank you for contributing to the community."
             ].join("\n");
-            const pullRequestMessage = [
-              "Thank you for contributing to SharePoint Skills.",
-              "",
-              "The automated skill checks will run shortly. A maintainer will review the results and update the labels or next steps.",
-              "",
-              "Thank you for contributing to the community."
-            ].join("\n");
-
-            const settings = isIssue
-              ? {
-                  label: "Needs: Triage :mag:",
-                  color: "8c51c3",
-                  description: "New issue or pull request awaiting initial review.",
-                  message: issueMessage
-                }
-              : {
-                  label: "Needs: Triage :mag:",
-                  color: "8c51c3",
-                  description: "New issue or pull request awaiting initial review.",
-                  message: pullRequestMessage
-                };
-            const itemNumber = isIssue
-              ? context.payload.issue.number
-              : context.payload.pull_request.number;
+            const settings = {
+              label: "Needs: Triage :mag:",
+              color: "8c51c3",
+              description: "New issue or pull request awaiting initial review.",
+              message: issueMessage
+            };
+            const itemNumber = context.payload.issue.number;
 
             try {
               await github.rest.issues.getLabel({
@@ -104,18 +80,20 @@ jobs:
 
   skill-structure:
     if: >-
-      github.event_name == 'pull_request_target' ||
       github.event_name == 'workflow_dispatch' ||
       (github.event_name == 'workflow_run' && github.event.workflow_run.event == 'pull_request')
-    name: Check skill structure
+    name: Welcome pull request and check skill structure
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    concurrency:
+      group: contribution-${{ github.event.workflow_run.head_repository.full_name || github.repository }}-${{ github.event.workflow_run.head_branch || inputs.pull_request_number }}
+      cancel-in-progress: false
 
     steps:
       - name: Checkout trusted preflight
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ github.event_name == 'pull_request_target' && github.event.pull_request.base.sha || github.sha }}
+          ref: ${{ github.sha }}
           persist-credentials: false
           sparse-checkout: .github/scripts/skill_structure_preflight.cjs
           sparse-checkout-cone-mode: false
@@ -131,12 +109,10 @@ jobs:
               "scripts",
               "skill_structure_preflight.cjs"
             );
-            const { runStructurePreflight } = require(preflightPath);
-            const result = await runStructurePreflight({ github, context });
-            if (result.errors.length > 0 && context.eventName === "pull_request_target") {
-              core.setFailed(`Found ${result.errors.length} skill structure issue(s).`);
-            } else if (result.errors.length > 0) {
+            const { runPullRequestFeedback } = require(preflightPath);
+            const result = await runPullRequestFeedback({ github, context });
+            if (result.errors.length > 0) {
               core.notice(`Reported ${result.errors.length} skill structure issue(s) on the pull request.`);
             } else if (result.skipped) {
-              core.notice("No pull request was associated with this workflow run.");
+              core.notice("No open pull request was associated with this workflow run.");
             }
