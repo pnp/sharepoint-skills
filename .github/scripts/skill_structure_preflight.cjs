@@ -6,6 +6,14 @@ const LEGACY_NEEDS_CHANGES_LABEL = 'Needs: Changes';
 const TRIAGE_LABEL = 'Needs: Triage :mag:';
 const CONTRIBUTING_URL = 'https://github.com/pnp/sharepoint-skills/blob/main/CONTRIBUTING.md';
 const MAX_REPORTED_ERRORS = 40;
+const WELCOME_MARKER = '<!-- contribution-welcome -->';
+const WELCOME_MESSAGE = [
+	'Thank you for contributing to SharePoint Skills.',
+	'',
+	'The automated skill checks are available in the Checks tab. A maintainer will review the results and update the labels or next steps.',
+	'',
+	'Thank you for contributing to the community.',
+].join('\n');
 
 function changedSkillSlugs(changedFiles) {
 	return [...new Set(changedFiles.flatMap((file) => {
@@ -212,8 +220,8 @@ async function removeLabel(github, context, pullRequestNumber, name) {
 	}
 }
 
-async function runStructurePreflight({ github, context }) {
-	const pullRequest = await resolvePullRequest(github, context);
+async function runStructurePreflight({ github, context, pullRequest: resolvedPullRequest }) {
+	const pullRequest = resolvedPullRequest ?? await resolvePullRequest(github, context);
 	if (!pullRequest) return { errors: [], slugs: [], skipped: true };
 	const changedFiles = await github.paginate(github.rest.pulls.listFiles, {
 		...context.repo,
@@ -295,6 +303,50 @@ async function runStructurePreflight({ github, context }) {
 	return { errors, slugs };
 }
 
+async function runPullRequestFeedback({ github, context }) {
+	const pullRequest = await resolvePullRequest(github, context);
+	if (!pullRequest || pullRequest.state !== 'open') {
+		return { errors: [], slugs: [], skipped: true };
+	}
+
+	const comments = await github.paginate(github.rest.issues.listComments, {
+		...context.repo,
+		issue_number: pullRequest.number,
+		per_page: 100,
+	});
+	const alreadyWelcomed = comments.some((comment) =>
+		comment.user?.login === 'github-actions[bot]' &&
+		(comment.body?.includes(WELCOME_MARKER) ||
+			comment.body?.startsWith('Thank you for contributing to SharePoint Skills.')));
+
+	if (!alreadyWelcomed) {
+		try {
+			await github.rest.issues.getLabel({ ...context.repo, name: TRIAGE_LABEL });
+		} catch (error) {
+			if (error.status !== 404) throw error;
+			await github.rest.issues.createLabel({
+				...context.repo,
+				name: TRIAGE_LABEL,
+				color: '8c51c3',
+				description: 'New issue or pull request awaiting initial review.',
+			});
+		}
+		await github.rest.issues.addLabels({
+			...context.repo,
+			issue_number: pullRequest.number,
+			labels: [TRIAGE_LABEL],
+		});
+		pullRequest.labels = [...(pullRequest.labels || []), { name: TRIAGE_LABEL }];
+		await github.rest.issues.createComment({
+			...context.repo,
+			issue_number: pullRequest.number,
+			body: `${WELCOME_MARKER}\n${WELCOME_MESSAGE}`,
+		});
+	}
+
+	return runStructurePreflight({ github, context, pullRequest });
+}
+
 module.exports = {
 	AUTHOR_FEEDBACK_LABEL,
 	COMMENT_MARKER,
@@ -302,9 +354,11 @@ module.exports = {
 	LEGACY_NEEDS_CHANGES_LABEL,
 	MANAGED_LABEL_MARKER,
 	TRIAGE_LABEL,
+	WELCOME_MARKER,
 	changedSkillSlugs,
 	formatStructureComment,
 	inspectSkillStructure,
 	resolvePullRequest,
+	runPullRequestFeedback,
 	runStructurePreflight,
 };

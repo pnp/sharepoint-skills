@@ -156,6 +156,10 @@ Short description of what the skill does and when to use it.
 
 When you open or update a pull request, the `Validate skills` workflow automatically checks package structure, metadata, README content, demo content, and preview images. Review and address any findings reported by that check; no local validator setup is required.
 
+Validation runs on every pull request with read-only permissions; fork contributions may need a maintainer to approve the workflow first. Full validation and gallery results appear in the workflow summary and Checks tab rather than a privileged validation comment.
+
+After validation finishes (including failed checks), `Welcome and label new contributions` welcomes open pull requests once, adds the initial triage label, and reports skill structure problems with the author-feedback label. This trusted follow-up reads pull request files through the GitHub API without checking out or executing contribution code. Subsequent runs update structure feedback without repeating the welcome or resetting maintainer labels. Maintainers can also run it manually with a pull request number.
+
 Before opening your pull request, verify:
 
 - [ ] Skill folder is directly under `Skills/` (`Skills/<skill-name>/`)

@@ -8,9 +8,11 @@ const {
 	LEGACY_NEEDS_CHANGES_LABEL,
 	MANAGED_LABEL_MARKER,
 	TRIAGE_LABEL,
+	WELCOME_MARKER,
 	formatStructureComment,
 	inspectSkillStructure,
 	resolvePullRequest,
+	runPullRequestFeedback,
 	runStructurePreflight,
 } = preflight;
 
@@ -40,6 +42,8 @@ function githubMock({ tree, manifest, comments = [] }) {
 			}),
 		},
 		issues: {
+			getLabel: vi.fn(),
+			createLabel: vi.fn(),
 			listComments: vi.fn(),
 			addLabels: vi.fn(),
 			removeLabel: vi.fn(),
@@ -67,6 +71,7 @@ function context(labels = []) {
 		payload: {
 			pull_request: {
 				number: 52,
+				state: 'open',
 				labels,
 				base: { repo: { full_name: 'pnp/sharepoint-skills' } },
 				head: {
@@ -233,6 +238,137 @@ describe('skill structure pull request feedback', () => {
 			body: expect.stringContaining('The required structure is:'),
 		}));
 		expect(github.rest.issues.createComment.mock.calls[0][0].body).toContain(MANAGED_LABEL_MARKER);
+	});
+
+	describe('trusted pull request follow-up', () => {
+		function completedRunContext() {
+			return {
+				repo: { owner: 'pnp', repo: 'sharepoint-skills' },
+				payload: {
+					workflow_run: {
+						event: 'pull_request',
+						conclusion: 'failure',
+						pull_requests: [{ number: 52 }],
+					},
+				},
+			};
+		}
+
+		test('welcomes and triages a fork PR even after validation fails, then checks structure', async () => {
+			const github = githubMock({
+				tree: validTree(),
+				manifest: '---\nname: example-skill\ndescription: Example\n---',
+			});
+
+			const result = await runPullRequestFeedback({ github, context: completedRunContext() });
+
+			expect(result.errors).toEqual([]);
+			expect(github.rest.issues.addLabels).toHaveBeenCalledWith(expect.objectContaining({
+				issue_number: 52,
+				labels: [TRIAGE_LABEL],
+			}));
+			expect(github.rest.issues.createComment).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({
+				issue_number: 52,
+				body: expect.stringContaining(WELCOME_MARKER),
+			}));
+			expect(github.rest.git.getTree).toHaveBeenCalledWith(expect.objectContaining({
+				owner: 'contributor',
+				tree_sha: '0123456789abcdef',
+			}));
+		});
+
+		test('removes freshly added triage when the initial structure is invalid', async () => {
+			const github = githubMock({
+				tree: validTree().filter(({ path }) => !path.endsWith('/assets/sample.json')),
+				manifest: '---\nname: example-skill\ndescription: Example\n---',
+			});
+
+			const result = await runPullRequestFeedback({ github, context: completedRunContext() });
+
+			expect(result.errors).toHaveLength(1);
+			expect(github.rest.issues.createComment).toHaveBeenCalledTimes(2);
+			expect(github.rest.issues.removeLabel).toHaveBeenCalledWith(expect.objectContaining({
+				name: TRIAGE_LABEL,
+			}));
+			expect(github.rest.issues.addLabels).toHaveBeenCalledWith(expect.objectContaining({
+				labels: [AUTHOR_FEEDBACK_LABEL],
+			}));
+		});
+
+		test.each([
+			`${WELCOME_MARKER}\nAlready welcomed`,
+			'Thank you for contributing to SharePoint Skills.\n\nThe automated skill checks will run shortly.',
+		])('does not repeat new or legacy welcomes or reset triage on subsequent runs: %s', async (body) => {
+			const github = githubMock({
+				tree: validTree(),
+				manifest: '---\nname: example-skill\ndescription: Example\n---',
+				comments: [{ user: { login: 'github-actions[bot]' }, body }],
+			});
+
+			await runPullRequestFeedback({ github, context: completedRunContext() });
+
+			expect(github.rest.issues.createComment).not.toHaveBeenCalled();
+			expect(github.rest.issues.addLabels).not.toHaveBeenCalled();
+			expect(github.rest.git.getTree).toHaveBeenCalled();
+		});
+
+		test('does not let a contributor spoof the bot welcome', async () => {
+			const github = githubMock({
+				tree: validTree(),
+				manifest: '---\nname: example-skill\ndescription: Example\n---',
+				comments: [{ user: { login: 'contributor' }, body: WELCOME_MARKER }],
+			});
+
+			await runPullRequestFeedback({ github, context: completedRunContext() });
+
+			expect(github.rest.issues.createComment).toHaveBeenCalledWith(expect.objectContaining({
+				body: expect.stringContaining(WELCOME_MARKER),
+			}));
+		});
+
+		test('welcomes non-skill contributions without posting a structure comment', async () => {
+			const github = githubMock({ tree: [], manifest: '' });
+			github.paginate.mockImplementation(async (endpoint) =>
+				endpoint === github.rest.pulls.listFiles ? [{ filename: 'README.md' }] : []);
+
+			await runPullRequestFeedback({ github, context: completedRunContext() });
+
+			expect(github.rest.issues.createComment).toHaveBeenCalledTimes(1);
+			expect(github.rest.git.getTree).not.toHaveBeenCalled();
+		});
+
+		test('creates a missing triage label but propagates permission failures', async () => {
+			const github = githubMock({ tree: [], manifest: '' });
+			github.rest.issues.getLabel.mockRejectedValueOnce({ status: 404 });
+
+			await runPullRequestFeedback({ github, context: completedRunContext() });
+
+			expect(github.rest.issues.createLabel).toHaveBeenCalledWith(expect.objectContaining({
+				name: TRIAGE_LABEL,
+			}));
+			github.rest.issues.getLabel.mockRejectedValueOnce(new Error('Forbidden'));
+			await expect(runPullRequestFeedback({ github, context: completedRunContext() }))
+				.rejects.toThrow('Forbidden');
+		});
+
+		test.each(['closed', null])('skips closed or unassociated PRs without writing: %s', async (state) => {
+			const github = githubMock({ tree: [], manifest: '' });
+			const eventContext = completedRunContext();
+			if (state === null) {
+				eventContext.payload = { workflow_run: { event: 'workflow_dispatch' } };
+			} else {
+				github.rest.pulls.get.mockResolvedValue({
+					data: { ...context().payload.pull_request, state },
+				});
+			}
+
+			const result = await runPullRequestFeedback({ github, context: eventContext });
+
+			expect(result.skipped).toBe(true);
+			expect(github.paginate).not.toHaveBeenCalled();
+			expect(github.rest.issues.createComment).not.toHaveBeenCalled();
+			expect(github.rest.issues.addLabels).not.toHaveBeenCalled();
+		});
 	});
 
 	test('migrates the legacy bot-managed label while requesting author feedback', async () => {
